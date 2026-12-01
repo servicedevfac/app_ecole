@@ -3,118 +3,110 @@
 @section('content')
 
     <div class="breadcrumbs-area">
-        <h3>Gestion des Établissements</h3>
+        <h3 style="font-weight: 800; color: #2d3748;">Écoles</h3>
         <ul>
             <li><a href="{{ route('dashboard') }}">Accueil</a></li>
             <li>Liste des écoles</li>
         </ul>
     </div>
 
-   
-
-    <!-- Main Table Area -->
-    <div class="card height-auto" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">
+    <div class="card height-auto sa-table-card">
         <div class="card-body">
-            <div class="heading-layout1 mg-b-25">
-                <div class="item-title">
-                    <h3 style="font-weight: 700; color: #2d3748;">Liste des Écoles</h3>
+            <div class="sa-table-header">
+                <div>
+                    <h3>Liste des Établissements</h3>
+                    <p class="sa-subtitle">{{ $ecoles->total() }} établissement(s) enregistré(s) sur la plateforme</p>
                 </div>
-                <div class="dropdown">
-                    <a href="{{ route('admin.ecole.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm" style="border-radius: 10px; font-weight: 600;">
-                        <i class="fas fa-plus mg-r-8"></i> Ajouter un établissement
-                    </a>
-                </div>
+                <a href="{{ route('admin.ecole.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm" style="border-radius: 10px; font-weight: 600; padding: 10px 20px;">
+                    <i class="fas fa-plus mr-2"></i> Ajouter un établissement
+                </a>
             </div>
 
-            <div class="table-responsive">
-                <table class="table display data-table text-nowrap" style="border-collapse: separate; border-spacing: 0 10px;">
-                    <thead style="background-color: #f7fafc;">
+            <div class="sa-table-wrap">
+                <table class="table sa-table">
+                    <thead>
                         <tr>
-                            <th style="border: none; padding: 20px; font-size: 12px; text-transform: uppercase; color: #718096;">Logo</th>
-                            <th style="border: none; padding: 20px; font-size: 12px; text-transform: uppercase; color: #718096;">Nom de l'école</th>
-                            <th style="border: none; padding: 20px; font-size: 12px; text-transform: uppercase; color: #718096;">Effectif / Staff</th>
-                            <th style="border: none; padding: 20px; font-size: 12px; text-transform: uppercase; color: #718096;">Statut</th>
-                            <th style="border: none; padding: 20px; font-size: 12px; text-transform: uppercase; color: #718096;">Actions</th>
+                            <th>Établissement</th>
+                            <th>Plan</th>
+                            <th>Effectif & Staff</th>
+                            <th>Statut</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($ecoles as $ecole)
-                        <tr style="background-color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.02); transition: transform 0.2s;">
-                            <td style="padding: 15px 20px; border: none; border-radius: 15px 0 0 15px;">
-                                <a href="{{ route('admin.ecole.show', $ecole) }}">
-                                    @if($ecole->logo)
-                                        <img src="{{ Storage::disk('public')->url($ecole->logo) }}" alt="Logo" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover; border: 2px solid #edf2f7;">
-                                    @else
-                                        <div style="width: 50px; height: 50px; border-radius: 10px; background: #edf2f7; display: flex; align-items: center; justify-content: center; color: #a0aec0; font-size: 20px; border: 1px dashed #cbd5e0;">
-                                            <i class="fas fa-image"></i>
+                        @forelse($ecoles as $ecole)
+                            <tr>
+                                <td>
+                                    <a href="{{ route('admin.ecole.show', $ecole) }}" class="d-flex align-items-center" style="text-decoration: none;">
+                                        @if($ecole->logo)
+                                            <img src="{{ Storage::disk('public')->url($ecole->logo) }}" alt="Logo" style="width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid #e2e8f0; margin-right: 12px; flex-shrink: 0;">
+                                        @else
+                                            <div style="width: 42px; height: 42px; border-radius: 10px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 17px; margin-right: 12px; flex-shrink: 0;">
+                                                <i class="fas fa-school"></i>
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <div style="font-weight: 700; color: #1e293b; font-size: 14px;">{{ $ecole->nom }}</div>
+                                            <div style="font-size: 12px; color: #94a3b8;">{{ $ecole->email ?? $ecole->slug }}</div>
                                         </div>
-                                    @endif
-                                </a>
-                            </td>
-                            <td style="padding: 15px 20px; border: none;">
-                                <a href="{{ route('admin.ecole.show', $ecole) }}">
-                                    <div style="font-weight: 700; color: #2d3748; font-size: 15px;">{{ $ecole->nom }}</div>
-                                    <div style="font-size: 12px; color: #a0aec0;">slug: {{ $ecole->slug }}</div>
-                                </a>
-                            </td>
-                            <td style="padding: 15px 20px; border: none;">
-                                <a href="{{ route('admin.ecole.show', $ecole) }}">
-                                    <div style="font-weight: 700; color: #2d3748;"><i class="fas fa-user-graduate mg-r-5 text-muted"></i> {{ $ecole->etudiants_count }} <small>élèves</small></div>
-                                    <div style="font-size: 13px; color: #718096;"><i class="fas fa-users-cog mg-r-5 text-muted"></i> {{ $ecole->users_count }} <small>comptes</small> / {{ $ecole->enseignants_count }} <small>profs</small></div>
-                                </a>
-                            </td>
-                            <td style="padding: 15px 20px; border: none;">
-                                @if($ecole->is_active)
-                                        <span class="badge" style="background-color: #c6f6d5; color: #22543d; padding: 6px 12px; border-radius: 8px; font-weight: 600;">
-                                            <i class="fas fa-circle mg-r-5" style="font-size: 8px;"></i> Actif
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="sa-badge sa-badge-info">{{ $ecole->plan ?? 'Standard' }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600; color: #1e293b; font-size: 13.5px;">
+                                        <i class="fas fa-user-graduate mr-1 text-muted"></i> {{ $ecole->etudiants_count }} élèves
+                                    </div>
+                                    <div style="font-size: 12px; color: #64748b;">
+                                        <i class="fas fa-users-cog mr-1 text-muted"></i> {{ $ecole->users_count }} comptes &bull; {{ $ecole->enseignants_count }} profs
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($ecole->is_active)
+                                        <span class="sa-badge sa-badge-success">
+                                            <i class="fas fa-circle" style="font-size: 7px;"></i> Actif
                                         </span>
                                     @else
-                                        <span class="badge" style="background-color: #fed7d7; color: #822727; padding: 6px 12px; border-radius: 8px; font-weight: 600;">
-                                            <i class="fas fa-circle mg-r-5" style="font-size: 8px;"></i> Inactif
+                                        <span class="sa-badge sa-badge-danger">
+                                            <i class="fas fa-circle" style="font-size: 7px;"></i> Inactif
                                         </span>
                                     @endif
                                 </td>
-                                <td style="padding: 15px 20px; border: none; border-radius: 0 15px 15px 0;">
-                                    <div class="dropdown">
-                                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" aria-expanded="false" style="color: #cbd5e0; font-size: 20px;">
-                                            <span class="flaticon-more-button-of-three-dots"></span>
+                                <td class="text-right">
+                                    <div class="sa-actions">
+                                        <a href="{{ route('admin.ecole.show', $ecole->slug) }}" class="sa-action-btn sa-action-view" title="Voir les détails">
+                                            <i class="fas fa-eye"></i>
                                         </a>
-                                        <div class="dropdown-menu dropdown-menu-right" style="border-radius: 12px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1); padding: 10px;">
-                                            <a class="dropdown-item" href="{{ route('admin.ecole.show', $ecole->slug) }}" style="border-radius: 8px; padding: 8px 15px;">
-                                                <i class="fas fa-eye text-primary mg-r-10"></i> Voir détails
-                                            </a>
-                                            <a class="dropdown-item" href="{{ route('admin.ecole.edit', $ecole->slug) }}" style="border-radius: 8px; padding: 8px 15px;">
-                                                <i class="fas fa-edit text-success mg-r-10"></i> Modifier
-                                            </a>
-                                            <div class="dropdown-divider"></div>
-                                            <form action="{{ route('admin.ecole.destroy', $ecole->slug) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet établissement ? Cette action est irréversible.')" style="margin: 0;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="dropdown-item text-danger" style="border-radius: 8px; padding: 8px 15px;">
-                                                    <i class="fas fa-trash-alt mg-r-10"></i> Supprimer
-                                                </button>
-                                            </form>
-                                        </div>
+                                        <a href="{{ route('admin.ecole.edit', $ecole->slug) }}" class="sa-action-btn sa-action-edit" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ route('admin.ecole.destroy', $ecole->slug) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet établissement ? Cette action est irréversible.')" style="margin: 0; display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>
-                            </a>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="sa-empty">
+                                    <i class="fas fa-school"></i>
+                                    Aucun établissement enregistré pour le moment.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
 
-            <div class="mg-t-20 d-flex justify-content-center">
+            <div class="sa-pagination">
                 {{ $ecoles->links() }}
             </div>
         </div>
     </div>
-
-    <style>
-        .dashboard-summery-one { background: #fff; padding: 25px; margin-bottom: 20px; }
-        .table tbody tr:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05) !important; cursor: pointer; }
-        .badge { display: inline-flex; align-items: center; }
-        .dropdown-item:hover { background-color: #f7fafc; color: #2d3748; }
-    </style>
 
 @endsection

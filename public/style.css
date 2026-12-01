@@ -6158,3 +6158,187 @@ ul {
 .text-orange-red {
   color: #ff0000;
 }
+
+/*=======================================================================
+8. SUPERADMIN UNIFIED TABLE DESIGN SYSTEM
+=========================================================================*/
+.sa-table-card {
+  border-radius: 18px !important;
+  border: 1px solid #edf2f7 !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04) !important;
+  background: #ffffff !important;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+}
+
+.sa-table-card > .card-body {
+  padding: 24px 26px !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+}
+
+.sa-table-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.sa-table-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+.sa-table-header .sa-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 2px 0 0;
+}
+
+.sa-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
+}
+
+.sa-filter-bar .form-control {
+  height: 40px !important;
+  border-radius: 9px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  font-size: 13px;
+  color: #334155;
+  padding: 6px 12px;
+}
+
+.sa-filter-bar .form-control:focus {
+  border-color: #667eea !important;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12) !important;
+}
+
+.sa-table-wrap {
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.sa-table {
+  width: 100%;
+  margin-bottom: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.sa-table thead th {
+  background-color: #f8fafc !important;
+  border-top: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 13px 16px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+  color: #64748b !important;
+  white-space: nowrap;
+}
+
+.sa-table tbody td {
+  padding: 14px 16px !important;
+  border-top: none !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  vertical-align: middle !important;
+  font-size: 14px;
+  color: #334155;
+}
+
+.sa-table tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+.sa-table tbody tr {
+  background-color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.sa-table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+.sa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sa-badge-success { background: #ecfdf5; color: #047857; }
+.sa-badge-danger  { background: #fef2f2; color: #b91c1c; }
+.sa-badge-info    { background: #eff6ff; color: #1d4ed8; }
+.sa-badge-warning { background: #fffbeb; color: #b45309; }
+.sa-badge-primary { background: #eef2ff; color: #4338ca; }
+.sa-badge-dark    { background: #1e293b; color: #ffffff; }
+.sa-badge-muted   { background: #f1f5f9; color: #475569; }
+
+.sa-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sa-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  text-decoration: none !important;
+}
+
+.sa-action-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.95);
+}
+
+.sa-action-view   { background: #eef2ff; color: #4f46e5 !important; }
+.sa-action-key    { background: #fffbeb; color: #d97706 !important; }
+.sa-action-edit   { background: #ecfdf5; color: #059669 !important; }
+.sa-action-delete { background: #fef2f2; color: #dc2626 !important; }
+
+.sa-empty {
+  text-align: center;
+  padding: 48px 20px !important;
+  color: #64748b;
+}
+
+.sa-empty i {
+  display: block;
+  font-size: 32px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+}
+
+.sa-pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}

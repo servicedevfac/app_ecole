@@ -170,35 +170,42 @@
                 </div>
 
                 <!-- Last Payments Table -->
-                <div class="table-responsive">
-                    <table class="table table-hover">
+                <div class="sa-table-wrap">
+                    <table class="table sa-table">
                         <thead>
-                            <tr style="background: #f7fafc;">
-                                <th style="border:none; font-size: 12px; color: #718096;">Date</th>
-                                <th style="border:none; font-size: 12px; color: #718096;">Montant</th>
-                                <th style="border:none; font-size: 12px; color: #718096;">Mode</th>
-                                <th style="border:none; font-size: 12px; color: #718096;">Référence</th>
-                                <th style="border:none; font-size: 12px; color: #718096;">Actions</th>
+                            <tr>
+                                <th>Date</th>
+                                <th>Montant</th>
+                                <th>Mode</th>
+                                <th>Référence</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($ecole->ecolePayments as $payment)
                                 <tr>
-                                    <td>{{ $payment->date_paiement->format('d/m/Y') }}</td>
-                                    <td style="font-weight: 700; color: #2d3748;">{{ number_format($payment->montant, 0, ',', ' ') }} FCFA</td>
-                                    <td><span class="badge" style="background: #edf2f7; color: #4a5568;">{{ $payment->mode_paiement }}</span></td>
-                                    <td style="font-size: 12px; color: #718096;">{{ $payment->reference ?? '-' }}</td>
-                                    <td>
-                                        <form action="{{ route('admin.ecole_payments.destroy', $payment->id) }}" method="POST" onsubmit="return confirm('Supprimer ce record de paiement ?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" style="border:none; background:none; color: #e53e3e; cursor:pointer;"><i class="fas fa-trash"></i></button>
-                                        </form>
+                                    <td style="color: #64748b; font-size: 13px;">{{ $payment->date_paiement->format('d/m/Y') }}</td>
+                                    <td style="font-weight: 700; color: #1e293b;">{{ number_format($payment->montant, 0, ',', ' ') }} FCFA</td>
+                                    <td><span class="sa-badge sa-badge-info">{{ $payment->mode_paiement }}</span></td>
+                                    <td style="font-family: monospace; font-size: 12.5px; color: #64748b;">{{ $payment->reference ?? '—' }}</td>
+                                    <td class="text-right">
+                                        <div class="sa-actions">
+                                            <form action="{{ route('admin.ecole_payments.destroy', $payment->id) }}" method="POST" onsubmit="return confirm('Supprimer ce règlement ?')" style="margin: 0; display: inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center py-4 text-muted" style="font-size: 13px;">Aucun paiement enregistré pour le moment.</td>
+                                    <td colspan="5" class="sa-empty">
+                                        <i class="fas fa-receipt"></i>
+                                        Aucun paiement enregistré pour le moment.
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>

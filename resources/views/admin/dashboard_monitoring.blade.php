@@ -117,43 +117,44 @@
 
         <!-- Top 5 Établissements (Par Effectif) -->
         <div class="col-xl-6 col-12 mg-b-20">
-            <div class="card height-auto h-100" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">
+            <div class="card height-auto h-100 sa-table-card">
                 <div class="card-body">
-                    <div class="heading-layout1 mg-b-25">
-                        <div class="item-title">
-                            <h3 style="font-weight: 700; color: #2d3748;">Top 5 Établissements (Par Effectif)</h3>
+                    <div class="sa-table-header">
+                        <div>
+                            <h3>Top 5 Établissements (Par Effectif)</h3>
                         </div>
+                        <a href="{{ route('admin.ecole.index') }}" style="font-size: 13px; font-weight: 600; color: #4f46e5;">Voir tout &rarr;</a>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table display text-nowrap">
+                    <div class="sa-table-wrap">
+                        <table class="table sa-table">
                             <thead>
-                                <tr style="background: #f7fafc;">
-                                    <th style="border: none; padding: 14px;">École</th>
-                                    <th style="border: none; padding: 14px;">Plan</th>
-                                    <th style="border: none; padding: 14px;">Effectif</th>
-                                    <th style="border: none; padding: 14px;">Usage</th>
+                                <tr>
+                                    <th>École</th>
+                                    <th>Plan</th>
+                                    <th>Effectif</th>
+                                    <th>Usage</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse($topSchools as $school)
                                     <tr>
-                                        <td style="padding: 14px;">
-                                            <a href="{{ route('admin.ecole.show', $school->slug) }}" class="d-flex align-items-center">
+                                        <td>
+                                            <a href="{{ route('admin.ecole.show', $school->slug) }}" class="d-flex align-items-center" style="text-decoration: none;">
                                                 @if($school->logo)
-                                                    <img src="{{ Storage::disk('public')->url($school->logo) }}" alt="" style="width: 35px; height: 35px; border-radius: 8px; margin-right: 12px; object-fit: cover;">
+                                                    <img src="{{ Storage::disk('public')->url($school->logo) }}" alt="" style="width: 36px; height: 36px; border-radius: 8px; margin-right: 12px; object-fit: cover; flex-shrink: 0;">
                                                 @else
-                                                    <div style="width: 35px; height: 35px; border-radius: 8px; background: #edf2f7; margin-right: 12px; display: flex; align-items: center; justify-content: center; color: #a0aec0;">
+                                                    <div style="width: 36px; height: 36px; border-radius: 8px; background: #f1f5f9; margin-right: 12px; display: flex; align-items: center; justify-content: center; color: #94a3b8; flex-shrink: 0;">
                                                         <i class="fas fa-school"></i>
                                                     </div>
                                                 @endif
-                                                <span style="font-weight: 700; color: #2d3748;">{{ $school->nom }}</span>
+                                                <span style="font-weight: 700; color: #1e293b;">{{ $school->nom }}</span>
                                             </a>
                                         </td>
-                                        <td style="padding: 14px;">
-                                            <span class="badge" style="background: #ebf8ff; color: #2b6cb0; border-radius: 6px; padding: 5px 10px;">{{ $school->plan ?? 'Standard' }}</span>
+                                        <td>
+                                            <span class="sa-badge sa-badge-info">{{ $school->plan ?? 'Standard' }}</span>
                                         </td>
-                                        <td style="padding: 14px;"><strong>{{ $school->etudiants_count }}</strong> <small>élèves</small></td>
-                                        <td style="padding: 14px; min-width: 110px;">
+                                        <td><strong>{{ $school->etudiants_count }}</strong> <small class="text-muted">élèves</small></td>
+                                        <td style="min-width: 110px;">
                                             @php
                                                 $percent = $school->limite_etudiants ? min(100, ($school->etudiants_count / $school->limite_etudiants) * 100) : 0;
                                             @endphp
@@ -164,7 +165,10 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted">Aucun établissement enregistré.</td>
+                                        <td colspan="4" class="sa-empty">
+                                            <i class="fas fa-school"></i>
+                                            Aucun établissement enregistré.
+                                        </td>
                                     </tr>
                                 @endforelse
                             </tbody>
