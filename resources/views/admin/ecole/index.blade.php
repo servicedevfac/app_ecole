@@ -10,60 +10,7 @@
         </ul>
     </div>
 
-    <!-- Summary Cards -->
-    <div class="row gutters-20 mg-b-20">
-        <div class="col-xl-4 col-lg-6 col-12">
-            <div class="dashboard-summery-one" style="border-top: 4px solid #667eea; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05);">
-                <div class="row align-items-center">
-                    <div class="col-6">
-                        <div class="item-icon" style="background: linear-gradient(135deg, #667eea, #764ba2); width: 70px; height: 70px; border-radius: 12px;">
-                            <i class="fas fa-school text-white" style="font-size: 28px;"></i>
-                        </div>
-                    </div>
-                    <div class="col-6 text-right">
-                        <div class="item-content">
-                            <h6 class="text-uppercase mb-0" style="font-size: 11px; letter-spacing: 1px; color: #777;">Toutes les Écoles</h6>
-                            <h2 class="text-dark font-weight-bold mb-0" style="font-size: 32px;">{{ $totalSchools }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-4 col-lg-6 col-12">
-            <div class="dashboard-summery-one" style="border-top: 4px solid #4facfe; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05);">
-                <div class="row align-items-center">
-                    <div class="col-6">
-                        <div class="item-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe); width: 70px; height: 70px; border-radius: 12px;">
-                            <i class="fas fa-check-circle text-white" style="font-size: 28px;"></i>
-                        </div>
-                    </div>
-                    <div class="col-6 text-right">
-                        <div class="item-content">
-                            <h6 class="text-uppercase mb-0" style="font-size: 11px; letter-spacing: 1px; color: #777;">Actives / Inactives</h6>
-                            <h2 class="text-dark font-weight-bold mb-0" style="font-size: 28px;">{{ $activeSchoolsCount }} / {{ $totalSchools - $activeSchoolsCount }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-4 col-lg-6 col-12 d-none d-xl-block">
-            <div class="dashboard-summery-one" style="border-top: 4px solid #f093fb; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.05);">
-                <div class="row align-items-center">
-                    <div class="col-6">
-                        <div class="item-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c); width: 70px; height: 70px; border-radius: 12px;">
-                            <i class="fas fa-clock text-white" style="font-size: 28px;"></i>
-                        </div>
-                    </div>
-                    <div class="col-6 text-right">
-                        <div class="item-content">
-                            <h6 class="text-uppercase mb-0" style="font-size: 11px; letter-spacing: 1px; color: #777;">Total Éleves (Plateforme)</h6>
-                            <h2 class="text-dark font-weight-bold mb-0" style="font-size: 32px;">{{ number_format($totalStudentsCount) }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+   
 
     <!-- Main Table Area -->
     <div class="card height-auto" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">

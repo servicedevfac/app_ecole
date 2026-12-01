@@ -14,7 +14,7 @@
     <div class="row gutters-20">
         <!-- School Card -->
         <div class="col-xl-4 col-12">
-            <div class="card" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden;">
+            <div class="card height-auto" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden;">
                 <div class="card-body p-0">
                     <div style="height: 120px; background: linear-gradient(135deg, #667eea, #764ba2);"></div>
                     <div class="text-center" style="margin-top: -60px; padding: 0 20px 30px;">
@@ -85,9 +85,7 @@
                         <div class="item-content">
                             <h6 style="color: #718096; text-transform: uppercase; font-size: 11px; font-weight: 700;">Éleves & Capacité</h6>
                             <h2 style="font-weight: 800; color: #2d3748;">{{ $ecole->etudiants_count }} <small style="font-size: 13px; color: #a0aec0;">/ {{ $ecole->limite_etudiants ?? '∞' }}</small></h2>
-                            <div class="progress" style="height: 6px; border-radius: 10px; margin-top: 10px; background: #edf2f7;">
-                                <div class="progress-bar" style="width: {{ $ecole->limite_etudiants ? ($ecole->etudiants_count / $ecole->limite_etudiants) * 100 : 0 }}%; background: #667eea; border-radius: 10px;"></div>
-                            </div>
+   
                         </div>
                     </div>
                 </div>
@@ -138,7 +136,7 @@
             </div>
 
             <!-- Subscription & Payments Block -->
-            <div class="card mb-4" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); padding: 25px;">
+            <div class="card height-auto mb-4" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); padding: 25px; background: #fff;">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h4 style="font-weight: 800; color: #2d3748; margin: 0;">Finances & Abonnement</h4>
                     <button type="button" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark" style="border-radius: 10px; font-size: 13px; padding: 8px 16px;" data-toggle="modal" data-target="#recordPaymentModal">
@@ -209,7 +207,7 @@
             </div>
 
             <!-- Users List -->
-            <div class="card" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">
+            <div class="card height-auto" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05);">
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h4 style="font-weight: 700; color: #2d3748; margin: 0;">

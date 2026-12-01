@@ -30,6 +30,7 @@ use App\Http\Controllers\FactureController;
 use App\Http\Controllers\PaymentController;
 // use App\Http\Controllers\ComptabiliteController;
 use App\Http\Controllers\EcolePaymentController;
+use App\Http\Controllers\AuditLogController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -220,6 +221,7 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
         
         Route::resource('ecoles', EcoleController::class)->names('admin.ecole');
         Route::resource('ecole-payments', EcolePaymentController::class)->names('admin.ecole_payments');
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('admin.audit_logs.index');
     });
 
 });

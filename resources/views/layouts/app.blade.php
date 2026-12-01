@@ -132,27 +132,31 @@
                         @can('utilisateurs.view')
                             <li class="nav-item text-muted px-3 mt-3 mb-1"
                                 style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800;">
-                                Architecture Plateforme
+                                Espace Superadmin
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('dashboard') }}" class="nav-link"><i
-                                        class="fas fa-chart-line"></i><span>Monitoring Global</span></a>
+                                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-chart-line"></i><span>Tableau de bord</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.ecole.index') }}" class="nav-link"><i
-                                        class="fas fa-school"></i><span>Gestion Écoles</span></a>
+                                <a href="{{ route('admin.ecole.index') }}" class="nav-link {{ request()->routeIs('admin.ecole.*') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-school"></i><span>Écoles</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.ecole_payments.index') }}" class="nav-link"><i
-                                        class="fas fa-file-invoice-dollar"></i><span>Paiements Écoles</span></a>
+                                <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-user-tie"></i><span>Comptes directeurs</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.role.index') }}" class="nav-link"><i
-                                        class="fas fa-user-shield"></i><span>Rôles & Permissions</span></a>
+                                <a href="{{ route('admin.role.index') }}" class="nav-link {{ request()->routeIs('admin.role.*') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-user-shield"></i><span>Rôles & permissions</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.user.index') }}" class="nav-link"><i
-                                        class="fas fa-users-cog"></i><span>Utilisateurs Globaux</span></a>
+                                <a href="{{ route('admin.ecole_payments.index') }}" class="nav-link {{ request()->routeIs('admin.ecole_payments.*') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-file-invoice-dollar"></i><span>Abonnements</span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.audit_logs.index') }}" class="nav-link {{ request()->routeIs('admin.audit_logs.*') ? 'menu-active' : '' }}"><i
+                                        class="fas fa-clipboard-list"></i><span>Journal d'audits</span></a>
                             </li>
                         @endcan
                         @endrole

@@ -39,5 +39,30 @@ class AppServiceProvider extends ServiceProvider
         });
 
         \App\Models\Ecole::observe(\App\Observers\EcoleObserver::class);
+
+        // Journal d'audits automatique (connexions et actions clés plateforme)
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {
+            \App\Models\AuditLog::record('login', "Connexion de {$event->user->name} ({$event->user->email})", $event->user, $event->user->id);
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class, function ($event) {
+            if ($event->user) {
+                \App\Models\AuditLog::record('logout', "Déconnexion de {$event->user->name} ({$event->user->email})", $event->user, $event->user->id);
+            }
+        });
+
+        \App\Models\Ecole::created(fn ($m) => \App\Models\AuditLog::record('ecole.created', "Création de l'école « {$m->nom} »", $m));
+        \App\Models\Ecole::updated(fn ($m) => \App\Models\AuditLog::record('ecole.updated', "Modification de l'école « {$m->nom} »", $m));
+        \App\Models\Ecole::deleted(fn ($m) => \App\Models\AuditLog::record('ecole.deleted', "Suppression de l'école « {$m->nom} »", $m));
+
+        \App\Models\EcolePayment::created(fn ($m) => \App\Models\AuditLog::record('abonnement.created', "Enregistrement d'un paiement d'abonnement de " . number_format($m->montant, 0, ',', ' ') . " FCFA", $m));
+        \App\Models\EcolePayment::deleted(fn ($m) => \App\Models\AuditLog::record('abonnement.deleted', "Suppression d'un paiement d'abonnement de " . number_format($m->montant, 0, ',', ' ') . " FCFA", $m));
+
+        \App\Models\User::created(fn ($m) => \App\Models\AuditLog::record('user.created', "Création du compte utilisateur « {$m->name} » ({$m->email})", $m));
+        \App\Models\User::updated(fn ($m) => \App\Models\AuditLog::record('user.updated', "Modification du compte utilisateur « {$m->name} »", $m));
+        \App\Models\User::deleted(fn ($m) => \App\Models\AuditLog::record('user.deleted', "Suppression du compte utilisateur « {$m->name} »", $m));
+
+        \Spatie\Permission\Models\Role::created(fn ($m) => \App\Models\AuditLog::record('role.created', "Création du rôle « {$m->name} »", $m));
+        \Spatie\Permission\Models\Role::updated(fn ($m) => \App\Models\AuditLog::record('role.updated', "Modification du rôle « {$m->name} »", $m));
+        \Spatie\Permission\Models\Role::deleted(fn ($m) => \App\Models\AuditLog::record('role.deleted', "Suppression du rôle « {$m->name} »", $m));
     }
 }
