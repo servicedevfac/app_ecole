@@ -526,9 +526,8 @@
                         </div>
                     </div>
                 </div>
-                <!-- Student Details Area End Here -->
                 <footer class="footer-wrap-layout1">
-                    <div class="copyright">© Copyrights <a href="#">akkhor</a> 2019. All rights reserved. Designed by <a href="#">PsdBosS</a></div>
+                    <div class="copyright">© Copyrights <a href="https://www.firme-informatique.com" target="_blank">Tous droits réservés à FID</a> 2026</div>
                 </footer>
             </div>
         </div>
