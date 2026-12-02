@@ -23,11 +23,25 @@ class EvaluationSeeder extends Seeder
             $affectations = \App\Models\AffectationsPedagogiques::where('classe_id', $classe->id)->get();            
             foreach ($periodes as $periode) {
                 foreach ($affectations as $affectation) {
+                    $enseignantUserId = $affectation->enseignant?->user_id;
+
+                    // Vérifier que l'utilisateur existe bien dans la table users (contrainte evaluations_enseignant_id_foreign)
+                    if (!$enseignantUserId || !\App\Models\User::where('id', $enseignantUserId)->exists()) {
+                        $fallbackUser = \App\Models\User::where('ecole_id', $classe->ecole_id)->first()
+                            ?? \App\Models\User::first();
+
+                        if (!$fallbackUser) {
+                            continue;
+                        }
+
+                        $enseignantUserId = $fallbackUser->id;
+                    }
+
                     // Créer une évaluation pour chaque matière affectée dans chaque période
                     $evaluation = \App\Models\Evaluation::create([
                         'classe_id' => $classe->id,
                         'matiere_id' => $affectation->matiere_id,
-                        'enseignant_id' => $affectation->enseignant->user_id,
+                        'enseignant_id' => $enseignantUserId,
                         'libelle' => 'Évaluation ' . $affectation->matiere->nom,
                         'type' => rand(0, 1) ? 'Devoir' : 'Examen',
                         'date_evaluation' => $periode->date_debut,
