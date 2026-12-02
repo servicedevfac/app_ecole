@@ -146,16 +146,27 @@ class EcoleController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Activer ou désactiver un établissement sans supprimer ses données.
+     */
+    public function toggleStatus(Ecole $ecole)
+    {
+        $ecole->update(['is_active' => !$ecole->is_active]);
+
+        $message = $ecole->is_active
+            ? "L'établissement « {$ecole->nom} » a été réactivé. Ses utilisateurs peuvent de nouveau se connecter."
+            : "L'établissement « {$ecole->nom} » a été désactivé. L'accès est bloqué pour tous ses utilisateurs.";
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Empêcher la suppression définitive : désactiver l'établissement à la place.
      */
     public function destroy(Ecole $ecole)
     {
-        if ($ecole->logo) {
-            Storage::disk('public')->delete($ecole->logo);
-        }
-        $ecole->delete();
+        $ecole->update(['is_active' => false]);
 
         return redirect()->route('admin.ecole.index')
-            ->with('success', 'Établissement supprimé avec succès.');
+            ->with('success', "L'établissement « {$ecole->nom} » a été désactivé (la suppression définitive est désactivée). L'accès est bloqué pour tous ses utilisateurs.");
     }
 }

@@ -220,6 +220,7 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
         Route::post('roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('admin.role.update_permissions');
         
         Route::resource('ecoles', EcoleController::class)->names('admin.ecole');
+        Route::patch('ecoles/{ecole}/toggle-status', [EcoleController::class, 'toggleStatus'])->name('admin.ecole.toggle_status');
         Route::resource('ecole-payments', EcolePaymentController::class)->names('admin.ecole_payments');
         Route::get('audit-logs', [AuditLogController::class, 'index'])->name('admin.audit_logs.index');
     });

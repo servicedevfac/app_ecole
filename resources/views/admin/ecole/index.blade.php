@@ -81,12 +81,18 @@
                                         <a href="{{ route('admin.ecole.edit', $ecole->slug) }}" class="sa-action-btn sa-action-edit" title="Modifier">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form action="{{ route('admin.ecole.destroy', $ecole->slug) }}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet établissement ? Cette action est irréversible.')" style="margin: 0; display: inline;">
+                                        <form action="{{ route('admin.ecole.toggle_status', $ecole->slug) }}" method="POST" onsubmit="return confirm('{{ $ecole->is_active ? 'Désactiver cet établissement ? Tous ses utilisateurs perdront immédiatement accès à la plateforme.' : 'Réactiver cet établissement et rétablir l\'accès à ses utilisateurs ?' }}')" style="margin: 0; display: inline;">
                                             @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer">
-                                                <i class="fas fa-trash-alt"></i>
-                                            </button>
+                                            @method('PATCH')
+                                            @if($ecole->is_active)
+                                                <button type="submit" class="sa-action-btn sa-action-delete" title="Désactiver l'établissement">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            @else
+                                                <button type="submit" class="sa-action-btn sa-action-edit" title="Réactiver l'établissement">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </button>
+                                            @endif
                                         </form>
                                     </div>
                                 </td>

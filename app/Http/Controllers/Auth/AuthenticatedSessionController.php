@@ -26,9 +26,22 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = auth()->user();
+
+        // Bloquer la connexion si l'établissement de l'utilisateur est désactivé (sauf Super Admin)
+        if (!$user->hasRole('Super Admin') && $user->ecole && !$user->ecole->is_active) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => "Votre établissement est actuellement désactivé. Veuillez contacter l'administrateur de la plateforme.",
+            ]);
+        }
+
         $request->session()->regenerate();
 
-        if (auth()->user()->hasRole('parent')) {
+        if ($user->hasRole('parent')) {
             return redirect()->route('parent.dashboard');
         }
 

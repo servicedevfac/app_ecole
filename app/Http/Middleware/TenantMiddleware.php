@@ -34,6 +34,18 @@ class TenantMiddleware
                 // Super Admin : accès global, pas de filtre tenant
                 TenantManager::setSuperAdmin(true);
             } elseif ($user->ecole_id) {
+                // Bloquer immédiatement l'accès si l'établissement est désactivé
+                $ecole = $user->ecole;
+                if ($ecole && !$ecole->is_active) {
+                    auth()->guard('web')->logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return redirect()->route('login')->withErrors([
+                        'email' => "Votre établissement est actuellement désactivé. Veuillez contacter l'administrateur de la plateforme.",
+                    ]);
+                }
+
                 // Utilisateur normal : filtre par son école
                 TenantManager::setEcoleId($user->ecole_id);
             }

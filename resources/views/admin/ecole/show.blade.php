@@ -44,12 +44,18 @@
                             <a href="{{ route('admin.ecole.edit', $ecole->slug) }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark" style="border-radius: 10px; font-size: 13px; padding: 8px 20px;">
                                 <i class="fas fa-edit mr-1"></i> Modifier
                             </a>
-                            <form action="{{ route('admin.ecole.destroy', $ecole->slug) }}" method="POST" onsubmit="return confirm('Supprimer définitivement cet établissement ?')" style="margin:0;">
+                            <form action="{{ route('admin.ecole.toggle_status', $ecole->slug) }}" method="POST" onsubmit="return confirm('{{ $ecole->is_active ? 'Désactiver cet établissement ? Tous ses utilisateurs perdront immédiatement accès à la plateforme.' : 'Réactiver cet établissement et rétablir l\'accès à ses utilisateurs ?' }}')" style="margin:0;">
                                 @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-fill-lg bg-blue-dark btn-hover-yellow" style="border-radius: 10px; font-size: 13px; padding: 8px 20px; border: none; cursor: pointer;">
-                                    <i class="fas fa-trash mr-1"></i> Supprimer
-                                </button>
+                                @method('PATCH')
+                                @if($ecole->is_active)
+                                    <button type="submit" class="btn-fill-lg bg-danger text-white" style="border-radius: 10px; font-size: 13px; padding: 8px 20px; border: none; cursor: pointer;">
+                                        <i class="fas fa-ban mr-1"></i> Désactiver
+                                    </button>
+                                @else
+                                    <button type="submit" class="btn-fill-lg bg-success text-white" style="border-radius: 10px; font-size: 13px; padding: 8px 20px; border: none; cursor: pointer;">
+                                        <i class="fas fa-check-circle mr-1"></i> Réactiver
+                                    </button>
+                                @endif
                             </form>
                         </div>
                     </div>
