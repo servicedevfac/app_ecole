@@ -38,8 +38,8 @@
         <div class="navbar navbar-expand-md header-menu-one bg-light">
             <div class="nav-bar-header-one">
                 <div class="header-logo">
-                    <a href="index.html">
-                        <img src="img/logo.png" alt="logo">
+                    <a href="{{ route('dashboard') }}">
+                        <img src="{{ asset('img/logo-leskool.png') }}" alt="LESKOOL" style="height: 32px; width: auto; background: #fff; padding: 4px 10px; border-radius: 8px;">
                     </a>
                 </div>
                  <div class="toggle-button sidebar-toggle">

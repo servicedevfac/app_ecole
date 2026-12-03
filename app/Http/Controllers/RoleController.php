@@ -89,12 +89,7 @@ class RoleController extends Controller
     public function destroy(string $id)
     {
         Gate::authorize('utilisateurs.delete');
-        $role = Role::findOrFail($id);
-        if ($role->name === 'Super Admin') {
-            return redirect()->route('admin.role.index')->with('error', 'Le rôle Super Admin ne peut pas être supprimé.');
-        }
-        $role->delete();
-        return redirect()->route('admin.role.index')->with('success', 'Role supprime avec succes');
+        return redirect()->route('admin.role.index')->with('error', 'La suppression des rôles est désactivée.');
     }
 
     /**

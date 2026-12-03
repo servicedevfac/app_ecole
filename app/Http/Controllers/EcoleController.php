@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ecole;
+use App\Models\Plan;
+use App\Services\SubscriptionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -47,22 +49,28 @@ class EcoleController extends Controller
      */
     public function create()
     {
-        return view('admin.ecole.create');
+        $plans = Plan::where('is_active', true)->orderBy('ordre')->get();
+        return view('admin.ecole.create', compact('plans'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, SubscriptionService $subscriptionService)
     {
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
+            'nom_responsable' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255|unique:ecoles,email',
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'limite_etudiants' => 'nullable|integer',
             'is_active' => 'boolean',
+            'plan_id' => 'nullable|exists:plans,id',
+            'cycle_facturation' => 'nullable|in:essai,mensuel,trimestriel,annuel',
+            'mode_paiement' => 'nullable|string|max:50',
+            'reference' => 'nullable|string|max:100',
         ]);
 
         if ($request->hasFile('logo')) {
@@ -72,7 +80,20 @@ class EcoleController extends Controller
 
         $validated['slug'] = Str::slug($request->nom);
 
-        Ecole::create($validated);
+        $ecoleData = collect($validated)->except(['plan_id', 'cycle_facturation', 'mode_paiement', 'reference'])->toArray();
+        $ecole = Ecole::create($ecoleData);
+
+        if (!empty($validated['plan_id'])) {
+            $plan = Plan::findOrFail($validated['plan_id']);
+            $cycle = $validated['cycle_facturation'] ?? 'essai';
+            $paymentData = $cycle === 'essai' ? null : [
+                'montant' => $plan->priceForCycle($cycle),
+                'date_paiement' => now()->toDateString(),
+                'mode_paiement' => $validated['mode_paiement'] ?? 'Virement',
+                'reference' => $validated['reference'] ?? null,
+            ];
+            $subscriptionService->subscribe($ecole, $plan, $cycle, $paymentData);
+        }
 
         return redirect()->route('admin.ecole.index')
             ->with('success', 'Établissement créé avec succès.');
@@ -85,10 +106,14 @@ class EcoleController extends Controller
     {
         // Charger les compteurs de ressources pour le monitoring détaillé
         $ecole->loadCount(['users', 'etudiants', 'classes', 'matieres', 'inscriptions', 'enseignants']);
-        $ecole->load(['users.roles', 'ecolePayments' => function($query) {
-            $query->latest();
-        }]);
-        
+        $ecole->load([
+            'users.roles',
+            'activeSubscription.plan',
+            'ecolePayments' => function ($query) {
+                $query->latest();
+            },
+        ]);
+
         return view('admin.ecole.show', compact('ecole'));
     }
 
@@ -108,6 +133,7 @@ class EcoleController extends Controller
         $isSuperAdmin = auth()->user()->hasRole('Super Admin');
         
         $rules = [
+            'nom_responsable' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255|unique:ecoles,email,' . $ecole->id,
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string',

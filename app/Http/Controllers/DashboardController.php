@@ -41,9 +41,11 @@ class DashboardController extends Controller
             $totalRevenue = Payment::sum('montant'); // Scolar (B2C)
             $platformRevenue = EcolePayment::sum('montant'); // Platform (B2B)
             $newSchoolsCount = Ecole::where('created_at', '>', now()->subDays(30))->count();
-            $expiringSubscriptionsCount = Ecole::whereNotNull('trial_ends_at')
-                ->whereBetween('trial_ends_at', [now(), now()->addDays(30)])
-                ->count();
+            $expiringSubscriptionsCount = \App\Models\Subscription::exists()
+                ? \App\Models\Subscription::expiringSoon(30)->count()
+                : Ecole::whereNotNull('trial_ends_at')
+                    ->whereBetween('trial_ends_at', [now(), now()->addDays(30)])
+                    ->count();
 
             // Écoles inscrites par mois (année en cours)
             $schoolsPerMonthLabels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];

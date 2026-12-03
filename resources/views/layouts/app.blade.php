@@ -46,11 +46,13 @@
     <!-- Preloader End Here -->
     <div id="wrapper" class="wrapper bg-ash">
         <!-- Header Menu Area Start Here -->
-        <div class="navbar navbar-expand-md header-menu-one bg-light">
-            <div class="nav-bar-header-one">
+        <div class="navbar navbar-expand-md header-menu-one bg-white">
+            <div class="nav-bar-header-one bg-white">
                 <div class="header-logo">
-                    <a href="index.html">
-                        <img src="img/logo.png" alt="logo">
+                    <a href="{{ route('dashboard') }}" style="padding: 8px 0;">
+                        <span style="background: #ffffff; padding: 5px 12px; border-radius: 8px; display: inline-flex; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+                            <img src="{{ asset('img/logo-leskool.png') }}" alt="LESKOOL" style="height: 32px; width: auto; display: block;">
+                        </span>
                     </a>
                 </div>
                 <div class="toggle-button sidebar-toggle">
@@ -121,9 +123,11 @@
         <div class="dashboard-page-one">
             <!-- Sidebar Area Start Here -->
             <div class="sidebar-main sidebar-menu-one sidebar-expand-md sidebar-color">
-                <div class="mobile-sidebar-header d-md-none">
+                <div class="mobile-sidebar-header d-md-none bg-white">
                     <div class="header-logo">
-                        <a href="index.html"><img src="img/logo1.png" alt="logo"></a>
+                        <a href="{{ route('dashboard') }}">
+                            <img src="{{ asset('img/logo-leskool.png') }}" alt="LESKOOL" style="height: 32px; width: auto; background: #fff; padding: 4px 10px; border-radius: 8px;">
+                        </a>
                     </div>
                 </div>
                 <div class="sidebar-menu-content">
@@ -151,7 +155,7 @@
                                         class="fas fa-user-shield"></i><span>Rôles & permissions</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.ecole_payments.index') }}" class="nav-link {{ request()->routeIs('admin.ecole_payments.*') ? 'menu-active' : '' }}"><i
+                                <a href="{{ route('admin.subscriptions.index') }}" class="nav-link {{ request()->routeIs('admin.subscriptions.*', 'admin.plans.*', 'admin.ecole_payments.*') ? 'menu-active' : '' }}"><i
                                         class="fas fa-file-invoice-dollar"></i><span>Abonnements</span></a>
                             </li>
                             <li class="nav-item">
@@ -347,12 +351,39 @@
                                 <a href="{{ route('parametres_scolaires') }}" class="nav-link"><i
                                         class="fas fa-cogs"></i><span>Calendrier & Périodes</span></a>
                             </li>
+                            @if(auth()->user()->hasRole('admin'))
+                                <li class="nav-item">
+                                    <a href="{{ route('school.subscription.index') }}" class="nav-link {{ request()->routeIs('school.subscription.*') ? 'menu-active' : '' }}"><i
+                                            class="fas fa-file-invoice-dollar"></i><span>Mon abonnement</span></a>
+                                </li>
+                            @endif
                         @endif
                     </ul>
                 </div>
                 <!-- Sidebar Area End Here -->
             </div>
             <div class="dashboard-content-one">
+
+                @if(auth()->check() && !auth()->user()->hasRole('Super Admin') && auth()->user()->ecole?->activeSubscription)
+                    @php $activeSub = auth()->user()->ecole->activeSubscription; @endphp
+                    @if($activeSub->isInGracePeriod())
+                        <div class="alert alert-warning mt-3 mb-2" style="border-radius: 10px; border-left: 4px solid #d97706;">
+                            <strong><i class="fas fa-exclamation-triangle mr-1"></i> Période de grâce en cours :</strong>
+                            Votre abonnement a expiré le {{ $activeSub->ends_at->format('d/m/Y') }}. Il vous reste <strong>{{ $activeSub->graceDaysRemaining() }} jour(s)</strong> avant le blocage automatique de l'accès.
+                            @if(auth()->user()->hasRole('admin'))
+                                <a href="{{ route('school.subscription.index') }}" class="ml-2 font-weight-bold text-dark">Voir mon abonnement &rarr;</a>
+                            @endif
+                        </div>
+                    @elseif($activeSub->isExpiringWarning(7))
+                        <div class="alert alert-info mt-3 mb-2" style="border-radius: 10px; border-left: 4px solid #2563eb;">
+                            <strong><i class="fas fa-clock mr-1"></i> Rappel d'abonnement :</strong>
+                            Votre abonnement arrive à échéance dans <strong>{{ $activeSub->daysRemaining() }} jour(s)</strong> (le {{ $activeSub->ends_at->format('d/m/Y') }}).
+                            @if(auth()->user()->hasRole('admin'))
+                                <a href="{{ route('school.subscription.index') }}" class="ml-2 font-weight-bold">Voir les détails &rarr;</a>
+                            @endif
+                        </div>
+                    @endif
+                @endif
 
                 @if($errors->any())
                     <div class="alert alert-danger">

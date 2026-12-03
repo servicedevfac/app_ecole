@@ -39,6 +39,28 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        // Vérifier l'expiration de l'abonnement (après les 10 jours de grâce)
+        if (!$user->hasRole('Super Admin') && $user->ecole) {
+            $subscription = $user->ecole->activeSubscription;
+            if ($subscription && $subscription->isBlocked()) {
+                if ($user->hasRole('admin')) {
+                    $request->session()->regenerate();
+                    return redirect()->route('school.subscription.index')->with(
+                        'error',
+                        "L'abonnement de votre établissement a expiré (période de grâce de 10 jours dépassée). Veuillez contacter l'administrateur de la plateforme."
+                    );
+                }
+
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')->withErrors([
+                    'email' => "L'abonnement de votre établissement a expiré. Veuillez contacter la direction de votre école.",
+                ]);
+            }
+        }
+
         $request->session()->regenerate();
 
         if ($user->hasRole('parent')) {

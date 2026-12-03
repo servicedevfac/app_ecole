@@ -13,7 +13,10 @@
     <div class="card height-auto" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden;">
         <div class="card-header bg-white pt-4 pb-0 px-4 border-0">
             <h4 style="font-weight: 700; color: #2d3748; margin-bottom: 0;">Mise à jour du profil de l'école</h4>
-            <p style="color: #a0aec0; font-size: 14px;">Identifiant: <code style="padding: 2px 8px; background: #edf2f7; border-radius: 4px; color: #4a5568;">{{ $ecole->slug }}</code></p>
+            <p style="color: #a0aec0; font-size: 14px;">
+                Identifiant unique : <code style="padding: 2px 8px; background: #eef2ff; border-radius: 4px; color: #4338ca; font-weight: 700;">{{ $ecole->code_etablissement ?? '—' }}</code>
+                &bull; Slug : <code style="padding: 2px 8px; background: #edf2f7; border-radius: 4px; color: #4a5568;">{{ $ecole->slug }}</code>
+            </p>
         </div>
         <div class="card-body p-4">
             <form action="{{ route('admin.ecole.update_settings', $ecole->slug) }}" method="POST" enctype="multipart/form-data" class="new-added-form">
@@ -39,6 +42,12 @@
                         <input type="text" name="telephone" value="{{ old('telephone', $ecole->telephone) }}" class="form-control" placeholder="Ex: +221 33 000 00 00" required style="border-radius: 10px; border: 1px solid #edf2f7; padding: 12px 15px;">
                     </div>
 
+                    <!-- Responsable / Directeur -->
+                    <div class="col-xl-6 col-lg-6 col-12 form-group">
+                        <label style="font-weight: 600; color: #4a5568;">Nom du responsable / directeur</label>
+                        <input type="text" name="nom_responsable" value="{{ old('nom_responsable', $ecole->nom_responsable) }}" class="form-control" placeholder="Ex: M. Kouassi Jean" style="border-radius: 10px; border: 1px solid #edf2f7; padding: 12px 15px;">
+                    </div>
+
                     <!-- Address -->
                     <div class="col-12 form-group">
                         <label style="font-weight: 600; color: #4a5568;">Adresse physique <span class="text-danger">*</span></label>
@@ -46,7 +55,7 @@
                     </div>
 
                     <!-- Logo Upload -->
-                    <div class="col-12 form-group mg-t-10">
+                    <div class="col-12 form-group mg-t-10 logo-upload-area">
                         <label style="font-weight: 600; color: #4a5568;">Logo de l'établissement</label>
                         <div class="d-flex align-items-center flex-wrap" style="gap: 30px;">
                             <div id="logo-preview-container" style="width: 150px; height: 150px; border: 2px dashed #cbd5e0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: #f7fafc; overflow: hidden; box-shadow: inset 0 3px 6px rgba(0,0,0,0.03);">
@@ -60,8 +69,8 @@
                                 <h5 style="font-weight: 700; color: #2d3748; margin-bottom: 10px;">Changer l'image du logo</h5>
                                 <p style="color: #718096; font-size: 14px; margin-bottom: 20px;">Utilisez une image carrée (PNG ou JPG) pour un meilleur rendu sur les bulletins et reçus.</p>
                                 <input type="file" name="logo" id="logo-input" class="form-control-file d-none" accept="image/*">
-                                <button type="button" onclick="document.getElementById('logo-input').click()" class="btn-fill-lg bg-light-accent text-dark-blue btn-hover-bluedark" style="border-radius: 12px; font-weight: 600;">
-                                    <i class="fas fa-upload mg-r-8"></i> Choisir une image
+                                <button type="button" onclick="document.getElementById('logo-input').click()" style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 10px; font-weight: 600; padding: 10px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-upload"></i> Choisir une image
                                 </button>
                             </div>
                         </div>
@@ -101,6 +110,12 @@
             box-shadow: 0 0 0 3px rgba(255, 174, 1, 0.1) !important;
         }
         label { margin-bottom: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .new-added-form .logo-upload-area i {
+            position: static !important;
+            top: auto !important;
+            right: auto !important;
+            color: inherit !important;
+        }
     </style>
 
 @endsection

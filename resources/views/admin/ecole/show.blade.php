@@ -26,6 +26,11 @@
                             </div>
                         @endif
                         <h3 class="mt-3 mb-1" style="font-weight: 800; color: #2d3748;">{{ $ecole->nom }}</h3>
+                        <div class="mb-2">
+                            <span class="sa-badge sa-badge-primary" style="font-family: monospace; font-weight: 700;">
+                                <i class="fas fa-fingerprint"></i> {{ $ecole->code_etablissement ?? '—' }}
+                            </span>
+                        </div>
                         <p class="text-muted mb-3"><i class="fas fa-link mr-1"></i> {{ $ecole->slug }}</p>
                         
                         <div class="mb-3">
@@ -64,6 +69,10 @@
                     <div class="border-top p-4" style="background: #f7fafc; border-radius: 0 0 20px 20px;">
                         <h6 style="text-transform: uppercase; font-size: 11px; letter-spacing: 1px; font-weight: 700; color: #718096; margin-bottom: 15px;">Contact & Localisation</h6>
                         <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li class="mb-3 d-flex align-items-center">
+                                <i class="fas fa-user-tie mr-2 text-muted" style="width: 20px;"></i>
+                                <span style="font-size: 14px; color: #4a5568;">{{ $ecole->nom_responsable ?? 'Non renseigné' }}</span>
+                            </li>
                             <li class="mb-3 d-flex align-items-center">
                                 <i class="far fa-envelope mr-2 text-muted" style="width: 20px;"></i>
                                 <span style="font-size: 14px; color: #4a5568;">{{ $ecole->email ?? 'Non renseigné' }}</span>
@@ -143,26 +152,45 @@
 
             <!-- Subscription & Payments Block -->
             <div class="card height-auto mb-4" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); padding: 25px; background: #fff;">
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 10px;">
                     <h4 style="font-weight: 800; color: #2d3748; margin: 0;">Finances & Abonnement</h4>
-                    <button type="button" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark" style="border-radius: 10px; font-size: 13px; padding: 8px 16px;" data-toggle="modal" data-target="#recordPaymentModal">
-                        <i class="fas fa-plus mr-1"></i> Enregistrer un paiement
-                    </button>
+                    <div class="d-flex" style="gap: 8px;">
+                        @if($ecole->activeSubscription)
+                            <a href="{{ route('admin.subscriptions.show', $ecole->activeSubscription) }}" class="btn btn-light" style="border-radius: 10px; font-size: 13px; padding: 8px 14px; font-weight: 600;">
+                                <i class="fas fa-file-signature mr-1"></i> Gérer l'abonnement
+                            </a>
+                        @else
+                            <a href="{{ route('admin.subscriptions.create', ['ecole_id' => $ecole->id]) }}" class="btn btn-light" style="border-radius: 10px; font-size: 13px; padding: 8px 14px; font-weight: 600;">
+                                <i class="fas fa-plus mr-1"></i> Créer un abonnement
+                            </a>
+                        @endif
+                      
+                    </div>
                 </div>
 
                 <div class="row gutters-20 mb-4">
                     <div class="col-md-6">
                         <div style="background: #f7fafc; border-radius: 15px; padding: 20px; height: 100%;">
+                            @php $sub = $ecole->activeSubscription; @endphp
                             <span class="badge" style="background: #4299e1; color: #fff; padding: 5px 12px; border-radius: 6px; font-size: 11px; text-transform: uppercase; margin-bottom: 8px; display: inline-block;">
-                                Plan {{ $ecole->plan ?? 'Standard' }}
+                                Plan {{ $sub?->plan?->nom ?? ($ecole->plan ?? 'Standard') }}
                             </span>
-                            <h5 style="font-weight: 700; color: #2d3748; margin-bottom: 4px;">Statut de l'abonnement</h5>
-                            @if($ecole->trial_ends_at)
+                            <h5 style="font-weight: 700; color: #2d3748; margin-bottom: 4px;">
+                                Statut : {{ $sub ? $sub->statusLabel() : ($ecole->is_active ? 'Actif' : 'Inactif') }}
+                            </h5>
+                            @if($sub)
+                                <p style="color: #718096; font-size: 13px; margin-bottom: 2px;">
+                                    Échéance : <strong>{{ $sub->ends_at?->format('d/m/Y') }}</strong>
+                                </p>
+                                <p style="color: #718096; font-size: 12px; margin-bottom: 0;">
+                                    Fin de grâce (+10j) : <strong>{{ $sub->grace_ends_at?->format('d/m/Y') }}</strong>
+                                </p>
+                            @elseif($ecole->trial_ends_at)
                                 <p style="color: #718096; font-size: 14px; margin-bottom: 0;">
                                     Essai jusqu'au : <strong>{{ \Carbon\Carbon::parse($ecole->trial_ends_at)->format('d M Y') }}</strong>
                                 </p>
                             @else
-                                <p style="color: #718096; font-size: 14px; margin-bottom: 0;">Abonnement actif</p>
+                                <p style="color: #718096; font-size: 14px; margin-bottom: 0;">Aucun abonnement formalisé</p>
                             @endif
                         </div>
                     </div>
@@ -269,58 +297,8 @@
         </div>
     </div>
 
-    <!-- Record Payment Modal -->
-    <div class="modal fade" id="recordPaymentModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content" style="border-radius: 20px; border: none;">
-                <div class="modal-header" style="border-bottom: 1px solid #edf2f7; padding: 20px 25px;">
-                    <h5 class="modal-title" style="font-weight: 800; color: #2d3748;">Enregistrer un paiement école</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form action="{{ route('admin.ecole_payments.store') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="ecole_id" value="{{ $ecole->id }}">
-                    <div class="modal-body" style="padding: 25px;">
-                        <div class="row">
-                            <div class="col-12 form-group">
-                                <label style="font-weight: 700; color: #4a5568; margin-bottom: 8px;">Montant (FCFA) *</label>
-                                <input type="number" name="montant" class="form-control" placeholder="Ex: 500000" required style="border-radius: 10px; padding: 12px;">
-                            </div>
-                            <div class="col-6 form-group">
-                                <label style="font-weight: 700; color: #4a5568; margin-bottom: 8px;">Date de paiement *</label>
-                                <input type="date" name="date_paiement" class="form-control" value="{{ date('Y-m-d') }}" required style="border-radius: 10px; padding: 12px;">
-                            </div>
-                            <div class="col-6 form-group">
-                                <label style="font-weight: 700; color: #4a5568; margin-bottom: 8px;">Mode *</label>
-                                <select name="mode_paiement" class="form-control" required style="border-radius: 10px; padding: 12px;">
-                                    <option value="Virement">Virement</option>
-                                    <option value="Espèces">Espèces</option>
-                                    <option value="Chèque">Chèque</option>
-                                    <option value="Stripe">Stripe</option>
-                                    <option value="Autre">Autre</option>
-                                </select>
-                            </div>
-                            <div class="col-12 form-group">
-                                <label style="font-weight: 700; color: #4a5568; margin-bottom: 8px;">Référence</label>
-                                <input type="text" name="reference" class="form-control" placeholder="N° de transaction, chèque..." style="border-radius: 10px; padding: 12px;">
-                            </div>
-                            <div class="col-12 form-group">
-                                <label style="font-weight: 700; color: #4a5568; margin-bottom: 8px;">Notes</label>
-                                <textarea name="notes" class="form-control" rows="3" style="border-radius: 10px; padding: 12px;"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer" style="border-top: 1px solid #edf2f7; padding: 20px 25px;">
-                        <button type="button" class="btn-fill-lg bg-blue-dark text-white" data-dismiss="modal" style="border-radius: 10px; border:none; padding: 10px 20px;">Annuler</button>
-                        <button type="submit" class="btn-fill-lg btn-gradient-yellow text-white" style="border-radius: 10px; border:none; padding: 10px 20px;">Enregistrer le règlement</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 
+   
     <style>
         .dashboard-summery-one { background: #fff; margin-bottom: 0; }
         .d-flex[style*="background: #f7fafc"]:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.05); }

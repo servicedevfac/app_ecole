@@ -36,7 +36,7 @@
         <div class="login-page-content">
             <div class="login-box ">
                 <div class="item-logo">
-                    <img src="img/logo112.png" alt="logo">
+                    <img src="{{ asset('img/logo-leskool.png') }}" alt="LESKOOL" style="max-height: 56px; width: auto;">
                 </div>
                 <form action="{{ route('login') }}" method="POST" class="login-form ">
                     @csrf

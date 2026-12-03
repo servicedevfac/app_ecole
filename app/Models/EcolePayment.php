@@ -11,10 +11,13 @@ class EcolePayment extends Model
 
     protected $fillable = [
         'ecole_id',
+        'subscription_id',
         'montant',
         'date_paiement',
         'mode_paiement',
+        'statut',
         'reference',
+        'facture_numero',
         'notes'
     ];
 
@@ -26,5 +29,10 @@ class EcolePayment extends Model
     public function ecole()
     {
         return $this->belongsTo(Ecole::class);
+    }
+
+    public function subscription()
+    {
+        return $this->belongsTo(Subscription::class);
     }
 }

@@ -30,9 +30,7 @@
     <!-- Navbar -->
     <nav class="bg-white shadow px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <!-- Placeholder for Logo if image exists, else text -->
-            {{-- <img src="{{ asset('img/logo1.png') }}" class="h-10" alt="SGS Logo"> --}}
-            <span class="text-2xl font-bold text-sgs-blue tracking-tight">SGS</span>
+            <img src="{{ asset('img/logo-leskool.png') }}" class="h-10 w-auto" alt="LESKOOL">
         </div>
         <div class="flex items-center gap-4">
             @if (Route::has('login'))

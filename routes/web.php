@@ -31,6 +31,9 @@ use App\Http\Controllers\PaymentController;
 // use App\Http\Controllers\ComptabiliteController;
 use App\Http\Controllers\EcolePaymentController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SchoolSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -187,6 +190,10 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     Route::get('/ecoles/settings', [EcoleController::class, 'settings'])->name('admin.ecole.settings');
     Route::put('/ecoles/settings/{ecole}', [EcoleController::class, 'update'])->name('admin.ecole.update_settings');
 
+    // Abonnement de l'établissement connecté (Admin école)
+    Route::get('/mon-abonnement', [SchoolSubscriptionController::class, 'index'])->name('school.subscription.index');
+    Route::get('/mon-abonnement/recu/{ecolePayment}', [SchoolSubscriptionController::class, 'receiptPdf'])->name('school.subscription.receipt');
+
     /*
     |--------------------------------------------------------------------------
     | PORTAIL PARENT
@@ -222,6 +229,20 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
         Route::resource('ecoles', EcoleController::class)->names('admin.ecole');
         Route::patch('ecoles/{ecole}/toggle-status', [EcoleController::class, 'toggleStatus'])->name('admin.ecole.toggle_status');
         Route::resource('ecole-payments', EcolePaymentController::class)->names('admin.ecole_payments');
+        Route::get('ecole-payments/{ecolePayment}/receipt', [SubscriptionController::class, 'receiptPdf'])->name('admin.ecole_payments.receipt');
+
+        Route::resource('plans', PlanController::class)->except(['show', 'destroy'])->names('admin.plans');
+        Route::patch('plans/{plan}/toggle-status', [PlanController::class, 'toggleStatus'])->name('admin.plans.toggle_status');
+
+        Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('admin.subscriptions.index');
+        Route::get('subscriptions/create', [SubscriptionController::class, 'create'])->name('admin.subscriptions.create');
+        Route::post('subscriptions', [SubscriptionController::class, 'store'])->name('admin.subscriptions.store');
+        Route::get('subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('admin.subscriptions.show');
+        Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])->name('admin.subscriptions.renew');
+        Route::post('subscriptions/{subscription}/change-plan', [SubscriptionController::class, 'changePlan'])->name('admin.subscriptions.change_plan');
+        Route::post('subscriptions/{subscription}/extend', [SubscriptionController::class, 'extend'])->name('admin.subscriptions.extend');
+        Route::patch('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])->name('admin.subscriptions.cancel');
+
         Route::get('audit-logs', [AuditLogController::class, 'index'])->name('admin.audit_logs.index');
     });
 

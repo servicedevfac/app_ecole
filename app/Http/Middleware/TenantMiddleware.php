@@ -48,6 +48,27 @@ class TenantMiddleware
 
                 // Utilisateur normal : filtre par son école
                 TenantManager::setEcoleId($user->ecole_id);
+
+                // Vérifier l'abonnement actif (après les 10 jours de grâce, blocage)
+                $subscription = $ecole?->activeSubscription;
+                if ($subscription && $subscription->isBlocked()) {
+                    if ($user->hasRole('admin')) {
+                        if (!$request->routeIs('school.subscription.*', 'logout')) {
+                            return redirect()->route('school.subscription.index')->with(
+                                'error',
+                                "L'abonnement de votre établissement a expiré (période de grâce de 10 jours dépassée). Veuillez contacter l'administrateur de la plateforme pour le renouveler."
+                            );
+                        }
+                    } else {
+                        auth()->guard('web')->logout();
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+
+                        return redirect()->route('login')->withErrors([
+                            'email' => "L'abonnement de votre établissement a expiré. Veuillez contacter la direction de votre école.",
+                        ]);
+                    }
+                }
             }
             // Si l'utilisateur n'a pas d'école et n'est pas Super Admin,
             // TenantManager reste vide → EcoleScope bloquera par sécurité (1=0)

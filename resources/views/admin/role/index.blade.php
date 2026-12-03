@@ -57,9 +57,7 @@
                                 </td>
                                 <td class="text-right">
                                     <div class="sa-actions">
-                                        <a href="{{ route('admin.role.show', $role->id) }}" class="sa-action-btn sa-action-view" title="Voir">
-                                            <i class="fas fa-eye"></i>
-                                        </a>
+                                       
                                         @can('utilisateurs.update')
                                             @if($role->name != 'Super Admin')
                                                 <a href="{{ route('admin.role.permissions', $role->id) }}" class="sa-action-btn sa-action-key" title="Permissions">
@@ -72,17 +70,6 @@
                                                 </a>
                                             @endif
                                         @endcan
-                                        @if($role->name != 'Super Admin')
-                                            @can('utilisateurs.delete')
-                                                <form action="{{ route('admin.role.destroy', $role->id) }}" method="POST" style="margin: 0; display: inline;">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer" onclick="return confirm('Confirmer la suppression de ce rôle ?');">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </button>
-                                                </form>
-                                            @endcan
-                                        @endif
                                     </div>
                                 </td>
                             </tr>

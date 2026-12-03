@@ -26,7 +26,9 @@
                 <table class="table sa-table">
                     <thead>
                         <tr>
+                            <th>ID Unique</th>
                             <th>Établissement</th>
+                            <th>Responsable / Directeur</th>
                             <th>Plan</th>
                             <th>Effectif & Staff</th>
                             <th>Statut</th>
@@ -36,6 +38,11 @@
                     <tbody>
                         @forelse($ecoles as $ecole)
                             <tr>
+                                <td>
+                                    <span class="sa-badge sa-badge-muted" style="font-family: monospace; font-weight: 700;">
+                                        {{ $ecole->code_etablissement ?? '—' }}
+                                    </span>
+                                </td>
                                 <td>
                                     <a href="{{ route('admin.ecole.show', $ecole) }}" class="d-flex align-items-center" style="text-decoration: none;">
                                         @if($ecole->logo)
@@ -50,6 +57,13 @@
                                             <div style="font-size: 12px; color: #94a3b8;">{{ $ecole->email ?? $ecole->slug }}</div>
                                         </div>
                                     </a>
+                                </td>
+                                <td>
+                                    @if($ecole->nom_responsable)
+                                        <span style="font-weight: 600; color: #334155;">{{ $ecole->nom_responsable }}</span>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="sa-badge sa-badge-info">{{ $ecole->plan ?? 'Standard' }}</span>
@@ -99,7 +113,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="sa-empty">
+                                <td colspan="7" class="sa-empty">
                                     <i class="fas fa-school"></i>
                                     Aucun établissement enregistré pour le moment.
                                 </td>

@@ -74,7 +74,7 @@
                     <div class="item-content text-right ml-3" style="min-width: 0;">
                         <h6 class="text-uppercase mb-1" style="font-size: 11px; color: #777; letter-spacing: 1px;">Abonnements expirant bientôt</h6>
                         <h2 class="font-weight-bold mb-1" style="font-size: 28px; color: #2d3748; line-height: 1.2;">{{ number_format($expiringSubscriptionsCount, 0, ',', ' ') }}</h2>
-                        <small class="d-block" style="color: #dd6b20;"><i class="fas fa-clock mr-1"></i>Dans les 30 prochains jours</small>
+                        <small class="d-block" style="color: #dd6b20;"><a href="{{ route('admin.subscriptions.index', ['statut' => 'expiring']) }}" style="color: #dd6b20;"><i class="fas fa-clock mr-1"></i>Dans les 30 prochains jours</a></small>
                     </div>
                 </div>
             </div>
@@ -90,7 +90,6 @@
                     <div class="item-content text-right ml-3" style="min-width: 0;">
                         <h6 class="text-uppercase mb-1" style="font-size: 11px; color: #777; letter-spacing: 1px;">Revenus de la plateforme</h6>
                         <h2 class="font-weight-bold mb-1" style="font-size: 28px; color: #2d3748; line-height: 1.2;">{{ number_format($platformRevenue, 0, ',', ' ') }} <small style="font-size: 14px; font-weight: 600;">FCFA</small></h2>
-                        <small class="text-muted d-block"><a href="{{ route('admin.ecole_payments.index') }}" style="color: #38a169;">Voir les abonnements & règlements</a></small>
                     </div>
                 </div>
             </div>

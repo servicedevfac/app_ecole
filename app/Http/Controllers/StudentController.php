@@ -77,6 +77,17 @@ class StudentController extends Controller
     public function store(StudentRequest $request)
     {
         Gate::authorize('etudiants.create');
+
+        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->ecole_id) {
+            $ecole = \App\Models\Ecole::find(auth()->user()->ecole_id);
+            if ($ecole && !app(\App\Services\SubscriptionService::class)->canAddStudent($ecole)) {
+                return redirect()->back()->withInput()->with(
+                    'error',
+                    "Limite d'élèves atteinte pour votre abonnement ({$ecole->effectiveStudentLimit()} élèves max). Contactez l'administrateur de la plateforme pour passer à un plan supérieur."
+                );
+            }
+        }
+
         try {
             DB::beginTransaction();
         $etudiant = Student::create(

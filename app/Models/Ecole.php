@@ -11,7 +11,9 @@ class Ecole extends Model
     use HasFactory;
 
     protected $fillable = [
+        'code_etablissement',
         'nom',
+        'nom_responsable',
         'slug',
         'email',
         'telephone',
@@ -38,7 +40,27 @@ class Ecole extends Model
 
         static::creating(function ($ecole) {
             $ecole->slug = $ecole->slug ?? Str::slug($ecole->nom);
+            if (empty($ecole->code_etablissement)) {
+                $ecole->code_etablissement = self::generateUniqueCode();
+            }
         });
+    }
+
+    /**
+     * Génère un identifiant unique immuable de type ECO-YYYY-0001.
+     */
+    public static function generateUniqueCode(): string
+    {
+        $year = now()->format('Y');
+        $nextNumber = (int) (static::max('id') ?? 0) + 1;
+
+        do {
+            $candidate = 'ECO-' . $year . '-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+            $exists = static::where('code_etablissement', $candidate)->exists();
+            $nextNumber++;
+        } while ($exists);
+
+        return $candidate;
     }
 
     /**
@@ -108,5 +130,25 @@ class Ecole extends Model
     public function ecolePayments()
     {
         return $this->hasMany(EcolePayment::class, 'ecole_id');
+    }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class, 'ecole_id');
+    }
+
+    public function activeSubscription()
+    {
+        return $this->hasOne(Subscription::class, 'ecole_id')->latestOfMany();
+    }
+
+    public function effectiveStudentLimit(): ?int
+    {
+        $subscription = $this->activeSubscription;
+        if ($subscription && $subscription->plan) {
+            return $subscription->plan->limite_etudiants;
+        }
+
+        return $this->limite_etudiants;
     }
 }

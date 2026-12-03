@@ -64,5 +64,13 @@ class AppServiceProvider extends ServiceProvider
         \Spatie\Permission\Models\Role::created(fn ($m) => \App\Models\AuditLog::record('role.created', "Création du rôle « {$m->name} »", $m));
         \Spatie\Permission\Models\Role::updated(fn ($m) => \App\Models\AuditLog::record('role.updated', "Modification du rôle « {$m->name} »", $m));
         \Spatie\Permission\Models\Role::deleted(fn ($m) => \App\Models\AuditLog::record('role.deleted', "Suppression du rôle « {$m->name} »", $m));
+
+        \App\Models\Plan::created(fn ($m) => \App\Models\AuditLog::record('plan.created', "Création du plan « {$m->nom} »", $m));
+        \App\Models\Plan::updated(fn ($m) => \App\Models\AuditLog::record('plan.updated', "Modification du plan « {$m->nom} »", $m));
+        \App\Models\Plan::deleted(fn ($m) => \App\Models\AuditLog::record('plan.deleted', "Suppression du plan « {$m->nom} »", $m));
+
+        \App\Models\Subscription::created(fn ($m) => \App\Models\AuditLog::record('subscription.created', "Souscription créée pour l'école #{$m->ecole_id} (statut: {$m->statut})", $m));
+        \App\Models\Subscription::updated(fn ($m) => \App\Models\AuditLog::record('subscription.updated', "Abonnement #{$m->id} mis à jour (statut: {$m->statut})", $m));
+        \App\Models\Subscription::deleted(fn ($m) => \App\Models\AuditLog::record('subscription.deleted', "Suppression de l'abonnement #{$m->id}", $m));
     }
 }
