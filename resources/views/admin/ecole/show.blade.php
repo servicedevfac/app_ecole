@@ -85,6 +85,10 @@
                                 <i class="fas fa-map-marker-alt mt-1 mr-2 text-muted" style="width: 20px;"></i>
                                 <span style="font-size: 14px; color: #4a5568;">{{ $ecole->adresse ?? 'Aucune adresse enregistrée' }}</span>
                             </li>
+                            <li class="d-flex align-items-start">
+                                <i class="fas fa-calendar-alt mt-1 mr-2 text-muted" style="width: 20px;"></i>
+                                <span style="font-size: 13px; color: #4a5568;"> Créé le: {{ $ecole->created_at->format('d/m/Y') }}</span>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -95,17 +99,16 @@
         <div class="col-xl-8 col-12">
             <!-- Stats Row -->
             <div class="row gutters-20 mb-4">
-                <div class="col-md-4 col-12">
-                    <div class="dashboard-summery-one" style="border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #667eea;">
+                <div class="col-md-4 col-12 mb-3 mb-md-0">
+                    <div class="dashboard-summery-one" style="height: 145px; display: flex; flex-direction: column; justify-content: center; border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #667eea;">
                         <div class="item-content">
-                            <h6 style="color: #718096; text-transform: uppercase; font-size: 11px; font-weight: 700;">Éleves & Capacité</h6>
+                            <h6 style="color: #718096; text-transform: uppercase; font-size: 11px; font-weight: 700;">Élèves & Capacité</h6>
                             <h2 style="font-weight: 800; color: #2d3748;">{{ $ecole->etudiants_count }} <small style="font-size: 13px; color: #a0aec0;">/ {{ $ecole->limite_etudiants ?? '∞' }}</small></h2>
-   
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 col-12">
-                    <div class="dashboard-summery-one" style="border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #48bb78;">
+                <div class="col-md-4 col-12 mb-3 mb-md-0">
+                    <div class="dashboard-summery-one" style="height: 145px; display: flex; flex-direction: column; justify-content: center; border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #48bb78;">
                         <div class="item-content">
                             <h6 style="color: #718096; text-transform: uppercase; font-size: 11px; font-weight: 700;">Personnel (Staff)</h6>
                             <h2 style="font-weight: 800; color: #2d3748;">{{ $ecole->enseignants_count }} <small style="font-size: 13px; color: #a0aec0;">profs</small></h2>
@@ -114,41 +117,18 @@
                     </div>
                 </div>
                 <div class="col-md-4 col-12">
-                    <div class="dashboard-summery-one" style="border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #f6ad55;">
+                    <div class="dashboard-summery-one" style="height: 145px; display: flex; flex-direction: column; justify-content: center; border-radius: 15px; background: #fff; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); border-top: 4px solid #f6ad55;">
                         <div class="item-content">
-                            <h6 style="color: #718096; text-transform: uppercase; font-size: 11px; font-weight: 700;">Inscriptions</h6>
-                            <h2 style="font-weight: 800; color: #2d3748;">{{ $ecole->inscriptions_count }}</h2>
+                            <h6 style="color: #718096; text-transform: uppercase; font-size: 13px; font-weight: 700;">Classes</h6>
+                            <h2 style="font-weight: 800; color: #2d3748;">{{ $ecole->classes_count }}</h2>
                             <p style="font-size: 12px; color: #718096; margin: 0;">Historique complet</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Resource Grid -->
-            <div class="row gutters-20 mb-4">
-                <div class="col-md-6 col-12">
-                    <div class="p-4" style="background: #fff; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 20px;">
-                        <div style="width: 50px; height: 50px; border-radius: 12px; background: #ebf8ff; color: #3182ce; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                            <i class="fas fa-door-open"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-weight: 800; color: #2d3748; margin: 0;">{{ $ecole->classes_count }}</h3>
-                            <p style="color: #718096; font-size: 13px; margin: 0;">Classes créées</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 col-12">
-                    <div class="p-4" style="background: #fff; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 20px;">
-                        <div style="width: 50px; height: 50px; border-radius: 12px; background: #fff5f5; color: #e53e3e; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                            <i class="fas fa-book"></i>
-                        </div>
-                        <div>
-                            <h3 style="font-weight: 800; color: #2d3748; margin: 0;">{{ $ecole->matieres_count }}</h3>
-                            <p style="color: #718096; font-size: 13px; margin: 0;">Matières référencées</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            
+          
 
             <!-- Subscription & Payments Block -->
             <div class="card height-auto mb-4" style="border-radius: 20px; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.05); padding: 25px; background: #fff;">

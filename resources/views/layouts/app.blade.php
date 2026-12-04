@@ -385,26 +385,65 @@
                     @endif
                 @endif
 
-                @if($errors->any())
-                    <div class="alert alert-danger">
-                        <ul>
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                @if(session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger">
-                        {{ session('error') }}
+                @if($errors->any() || session('success') || session('error'))
+                    <div id="flash-alerts-container" style="margin: 12px 0 20px;">
+                        @if($errors->any())
+                            <div class="alert alert-danger d-flex align-items-start justify-content-between mb-2" style="border-radius: 12px; border: none; border-left: 4px solid #ef4444; background: #fef2f2; color: #991b1b; padding: 14px 18px; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);">
+                                <div class="d-flex align-items-start" style="gap: 10px;">
+                                    <i class="fas fa-exclamation-circle mt-1"></i>
+                                    <ul class="mb-0 pl-3">
+                                        @foreach($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                                <button type="button" class="close ml-3" data-dismiss="alert" onclick="this.parentElement.remove()" aria-label="Fermer" style="color: #991b1b; opacity: 0.7; border: none; background: none; font-size: 20px; line-height: 1;">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        @endif
+                        @if(session('success'))
+                            <div class="alert alert-success d-flex align-items-center justify-content-between mb-2" style="border-radius: 12px; border: none; border-left: 4px solid #10b981; background: #ecfdf5; color: #065f46; padding: 14px 18px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);">
+                                <div class="d-flex align-items-center" style="gap: 10px; font-weight: 600;">
+                                    <i class="fas fa-check-circle" style="font-size: 16px;"></i>
+                                    <span>{{ session('success') }}</span>
+                                </div>
+                                <button type="button" class="close ml-3" data-dismiss="alert" onclick="this.parentElement.remove()" aria-label="Fermer" style="color: #065f46; opacity: 0.7; border: none; background: none; font-size: 20px; line-height: 1;">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        @endif
+                        @if(session('error'))
+                            <div class="alert alert-danger d-flex align-items-center justify-content-between mb-2" style="border-radius: 12px; border: none; border-left: 4px solid #ef4444; background: #fef2f2; color: #991b1b; padding: 14px 18px; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.08);">
+                                <div class="d-flex align-items-center" style="gap: 10px; font-weight: 600;">
+                                    <i class="fas fa-exclamation-circle" style="font-size: 16px;"></i>
+                                    <span>{{ session('error') }}</span>
+                                </div>
+                                <button type="button" class="close ml-3" data-dismiss="alert" onclick="this.parentElement.remove()" aria-label="Fermer" style="color: #991b1b; opacity: 0.7; border: none; background: none; font-size: 20px; line-height: 1;">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 @endif
                 @yield('content')
+                @if($errors->any() || session('success') || session('error'))
+                    <script>
+                        (function () {
+                            var alerts = document.getElementById('flash-alerts-container');
+                            if (!alerts) return;
+                            var tableCard = document.querySelector('.dashboard-content-one > .sa-table-card');
+                            if (tableCard && tableCard.parentNode) {
+                                tableCard.parentNode.insertBefore(alerts, tableCard);
+                                return;
+                            }
+                            var breadcrumbs = document.querySelector('.dashboard-content-one > .breadcrumbs-area');
+                            if (breadcrumbs) {
+                                breadcrumbs.insertAdjacentElement('afterend', alerts);
+                            }
+                        })();
+                    </script>
+                @endif
 
                <footer class="footer-wrap-layout1">
                     <div class="copyright">© Copyrights <a href="https://www.firme-informatique.com" target="_blank">Tous droits réservés à FID</a> 2026</div>
