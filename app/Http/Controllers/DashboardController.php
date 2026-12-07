@@ -272,9 +272,11 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Classes overview with student counts by gender
+        // Classes overview with student counts by gender (top 5)
         $classesOverview = Classe::with('niveau')
             ->withCount(['students', 'matieres'])
+            ->orderByDesc('students_count')
+            ->take(5)
             ->get()
             ->map(function ($classe) {
                 $classe->male_count = $classe->students()->where('sexe', 'M')->count();

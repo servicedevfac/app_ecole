@@ -2,169 +2,182 @@
 @section('title', 'Liste des inscriptions')
 @section('content')
 
-<div class="breadcrumbs-area">
-    <h3>Gestion des Inscriptions</h3>
-    <ul>
-        <li>
-            <a href="{{ route('dashboard') }}">Accueil</a>
-        </li>
-        <li>Inscriptions</li>
-    </ul>
-</div>
+    <div class="breadcrumbs-area">
+        <h3 style="font-weight: 800; color: #2d3748;">Gestion des Inscriptions</h3>
+        <ul>
+            <li><a href="{{ route('dashboard') }}">Accueil</a></li>
+            <li><a href="{{ route('admin.etudiant.index') }}">Élèves</a></li>
+            <li>Inscriptions</li>
+        </ul>
+    </div>
 
-<div class="card height-auto">
-    <div class="card-body">
+    <div class="card height-auto sa-table-card">
+        <div class="card-body">
+            <div class="sa-table-header">
+                <div>
+                    <h3>Toutes les Inscriptions</h3>
+                    <p class="sa-subtitle">{{ $inscriptions->total() }} inscription(s) enregistrée(s)</p>
+                </div>
 
-        <div class="heading-layout1">
-            <div class="item-title">
-                <h3>Toutes les Inscriptions</h3>
-            </div>
-        </div>
-
-        <!-- Section de recherche et filtres rapides -->
-        <form class="mg-b-20 mt-4" method="GET" action="{{ route('admin.inscription.index') }}">
-            <div class="row gutters-8">
-                <div class="col-lg-3 col-12 form-group">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Nom ou matricule..." class="form-control bg-light border-0 shadow-sm">
-                </div>
-                <div class="col-lg-3 col-12 form-group">
-                    <select name="status" class="select2 bg-light border-0 shadow-sm">
-                        <option value="">Tous les status</option>
-                        <option value="inscrite" {{ request('status') == 'inscrite' ? 'selected' : '' }}>Inscrite</option>
-                        <option value="suspendue" {{ request('status') == 'suspendue' ? 'selected' : '' }}>Suspendue</option>
-                        <option value="abandon" {{ request('status') == 'abandon' ? 'selected' : '' }}>Abandon</option>
-                    </select>
-                </div>
-                <div class="col-lg-2 col-12 form-group d-flex" style="gap: 5px;">
-                    <button type="submit" class="fw-btn-fill btn-gradient-yellow" title="Rechercher">
-                        <i class="fas fa-search"></i>
-                    </button>
-                    @if(request()->has('search') || request()->has('status'))
-                        <a href="{{ route('admin.inscription.index') }}" class="btn-fill-lg bg-blue-dark btn-hover-yellow" style="display: flex; align-items: center; justify-content: center; width: 50px;" title="Réinitialiser">
-                            <i class="fas fa-times"></i>
-                        </a>
-                    @endif
-                </div>
-                <div class="col-lg-4 col-12 form-group text-right">
-                    <a href="{{ route('admin.inscription.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark w-100" style="display: block; text-align: center;">
-                        <i class="fas fa-plus mr-2"></i>Nouvelle Inscription
+                <div class="d-flex flex-wrap" style="gap: 10px;">
+                    <a href="{{ route('admin.etudiant.index') }}" class="btn btn-light"
+                        style="border-radius: 10px; font-weight: 600; padding: 10px 16px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; font-size: 13.5px;">
+                        <i class="fas fa-user-graduate"></i> Liste des élèves
+                    </a>
+                    <a href="{{ route('admin.inscription.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm"
+                        style="border-radius: 10px; font-weight: 600; padding: 10px 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;">
+                        <i class="fas fa-plus"></i> Nouvelle Inscription
                     </a>
                 </div>
             </div>
-        </form>
 
-        <div class="table-responsive">
-            <table class="table display data-table text-nowrap">
-                <thead class="bg-light">
-                    <tr>
-                        <th class="border-0">#</th>
-                        <th class="border-0">Étudiant</th>
-                        <th class="border-0">Année</th>
-                        <th class="border-0">Parcours (C/N/C)</th>
-                        <th class="border-0">Statut</th>
-                        <th class="border-0 text-center">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($inscriptions as $inscription)
-                    <tr class="hover-shadow">
-                        <td>{{ $loop->iteration }}</td>
-                        <td>
-                            <div class="d-flex align-items-center">
-                                <div class="avatar-sm mr-3">
-                                    @if($inscription->student && $inscription->student->photo)
-                                        <img src="{{ Storage::disk('public')->url($inscription->student->photo) }}" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
-                                    @else
-                                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold" 
-                                             style="width: 40px; height: 40px; background: linear-gradient(45deg, #3f51b5, #5c6bc0);">
-                                            {{ strtoupper(substr($inscription->student->nom ?? 'U', 0, 1)) }}
-                                        </div>
-                                    @endif
-                                </div>
-                                <div class="student-identity">
-                                    <h6 class="mb-0 text-dark font-weight-600">{{ $inscription->student->nom ?? 'N/A' }} {{ $inscription->student->prenom ?? '' }}</h6>
-                                    <small class="text-muted"><i class="fas fa-id-badge mr-1"></i>{{ $inscription->student->matricule ?? 'N/A' }}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="badge badge-pill badge-light text-dark px-3 p-2 shadow-sm border">
-                                {{ $inscription->anneeScolaire->annee ?? 'N/A' }}
-                            </div>
-                        </td>
-                        <td>
-                            <span class="text-dark font-weight-bold">{{ optional($inscription->cycle)->nom ?? 'N/A' }}</span>
-                            <div class="text-muted small">
-                                {{ optional($inscription->niveau)->nom ?? 'N/A' }} <i class="fas fa-angle-right mx-1"></i> {{ optional($inscription->classe)->nom ?? 'N/A' }}
-                            </div>
-                        </td>
-                        <td>
+            <!-- Filter Bar -->
+            <form method="GET" action="{{ route('admin.inscription.index') }}" class="sa-filter-bar">
+                <div style="flex: 1 1 240px;">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control"
+                        placeholder="Rechercher (Nom, prénom ou matricule)...">
+                </div>
+                <div style="flex: 0 1 190px;">
+                    <select name="status" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tous les statuts</option>
+                        <option value="inscrite" {{ request('status') === 'inscrite' ? 'selected' : '' }}>Inscrite</option>
+                        <option value="suspendue" {{ request('status') === 'suspendue' ? 'selected' : '' }}>Suspendue</option>
+                        <option value="abandon" {{ request('status') === 'abandon' ? 'selected' : '' }}>Abandon</option>
+                    </select>
+                </div>
+                <div style="flex: 0 1 210px;">
+                    <select name="classe_id" class="form-control" onchange="this.form.submit()">
+                        <option value="">Toutes les classes</option>
+                        @foreach($classes as $classe)
+                            <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                {{ $classe->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <button type="submit" class="btn-fill-sm btn-gradient-yellow btn-hover-bluedark"
+                        style="border-radius: 9px; height: 40px; padding: 0 18px; border: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    @if(request('search') || request('status') || request('classe_id'))
+                        <a href="{{ route('admin.inscription.index') }}" class="btn btn-light"
+                            style="border-radius: 9px; height: 40px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 13px; border: 1px solid #e2e8f0;">
+                            <i class="fas fa-times mr-1"></i> Réinitialiser
+                        </a>
+                    @endif
+                </div>
+            </form>
+
+            <div class="sa-table-wrap">
+                <table class="table sa-table">
+                    <thead>
+                        <tr>
+                            <th>Élève</th>
+                            <th>Année scolaire</th>
+                            <th>Parcours (Cycle / Niveau / Classe)</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($inscriptions as $inscription)
                             @php
-                                $statusClass = [
-                                    'inscrite' => 'btn-success',
-                                    'suspendue' => 'btn-warning',
-                                    'abandon' => 'btn-danger'
-                                ][$inscription->status] ?? 'btn-secondary';
-                                
-                                $statusLabel = [
-                                    'inscrite' => 'Inscrite',
-                                    'suspendue' => 'Suspendue',
-                                    'abandon' => 'Abandon'
-                                ][$inscription->status] ?? $inscription->status;
+                                $student = $inscription->student;
+                                [$statusClass, $statusIcon, $statusLabel] = match($inscription->status) {
+                                    'inscrite' => ['sa-badge-success', 'fa-check-circle', 'Inscrite'],
+                                    'suspendue' => ['sa-badge-warning', 'fa-pause-circle', 'Suspendue'],
+                                    'abandon' => ['sa-badge-danger', 'fa-times-circle', 'Abandon'],
+                                    default => ['sa-badge-muted', 'fa-circle', ucfirst((string) $inscription->status)],
+                                };
                             @endphp
-                            <span class="badge {{ $statusClass }} p-2 px-3 text-white" style="border-radius: 30px;">
-                                <i class="fas {{ $inscription->status == 'inscrite' ? 'fa-check-circle' : ($inscription->status == 'suspendue' ? 'fa-pause-circle' : 'fa-times-circle') }} mr-1"></i>
-                                {{ $statusLabel }}
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <div class="d-flex justify-content-center">
-                                <a href="{{ route('admin.inscription.edit', $inscription->id) }}" 
-                                   class="btn btn-primary d-flex align-items-center justify-content-center p-2 mr-2" 
-                                   title="Modifier" style="width: 35px; height: 35px; border-radius: 8px;">
-                                    <i class="fas fa-edit"></i>
-                                </a>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if($student && $student->photo)
+                                            <img src="{{ Storage::disk('public')->url($student->photo) }}" alt="{{ $student->nom }}"
+                                                style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; margin-right: 12px; flex-shrink: 0;">
+                                        @else
+                                            <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #6366f1); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; margin-right: 12px; flex-shrink: 0;">
+                                                {{ strtoupper(substr($student->prenom ?? $student->nom ?? 'E', 0, 1)) }}{{ strtoupper(substr($student->nom ?? '', 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div>
+                                            @if($student)
+                                                <a href="{{ route('admin.etudiant.show', $student->id) }}" style="font-weight: 700; color: #1e293b; font-size: 14px; text-decoration: none;">
+                                                    {{ $student->nom }} {{ $student->prenom }}
+                                                </a>
+                                            @else
+                                                <span style="font-weight: 700; color: #64748b;">Élève supprimé</span>
+                                            @endif
+                                            <div style="font-size: 12px; color: #64748b; font-family: monospace;">
+                                                {{ $student->matricule ?? '—' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="sa-badge sa-badge-primary">
+                                        {{ $inscription->anneeScolaire->annee ?? '—' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="sa-badge sa-badge-info" style="margin-bottom: 3px;">
+                                        {{ optional($inscription->classe)->nom ?? '—' }}
+                                    </span>
+                                    <div style="font-size: 12px; color: #64748b;">
+                                        {{ optional($inscription->cycle)->nom ?? '—' }}
+                                        <i class="fas fa-angle-right mx-1"></i>
+                                        {{ optional($inscription->niveau)->nom ?? '—' }}
+                                    </div>
+                                </td>
+                                <td style="font-size: 13px; color: #64748b;">
+                                    {{ $inscription->created_at?->format('d/m/Y') ?? '—' }}
+                                </td>
+                                <td>
+                                    <span class="sa-badge {{ $statusClass }}">
+                                        <i class="fas {{ $statusIcon }}"></i> {{ $statusLabel }}
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <div class="sa-actions">
+                                        @if($student)
+                                            <a href="{{ route('admin.etudiant.show', $student->id) }}" class="sa-action-btn sa-action-view" title="Voir profil élève">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('admin.inscription.edit', $inscription->id) }}" class="sa-action-btn sa-action-edit" title="Modifier l'inscription">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ route('admin.inscription.destroy', $inscription->id) }}" method="POST"
+                                            onsubmit="return confirm('Voulez-vous vraiment supprimer cette inscription ?');"
+                                            style="margin: 0; display: inline;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="sa-empty">
+                                    <i class="fas fa-file-signature"></i>
+                                    Aucune inscription trouvée.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-                                <form action="{{ route('admin.inscription.destroy', $inscription->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Voulez-vous vraiment supprimer cette inscription ?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger d-flex align-items-center justify-content-center p-2" 
-                                            title="Supprimer" style="width: 35px; height: 35px; border-radius: 8px;">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="mt-4 d-flex justify-content-center">
+            <div class="sa-pagination">
                 {{ $inscriptions->links() }}
             </div>
         </div>
-
     </div>
-</div>
-
-
-<style>
-    .hover-shadow:hover {
-        background-color: #f8f9fa;
-        transition: all 0.3s ease;
-        box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
-    }
-    .student-identity h6 {
-        letter-spacing: 0.3px;
-    }
-    .avatar-sm {
-        flex-shrink: 0;
-    }
-    .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        transition: all 0.2s ease;
-    }
-</style>
 
 @endsection

@@ -3,224 +3,215 @@
 @section('content')
 
     <div class="breadcrumbs-area">
-        <h3>Élèves</h3>
+        <h3 style="font-weight: 800; color: #2d3748;">Élèves</h3>
         <ul>
             <li><a href="{{ route('dashboard') }}">Accueil</a></li>
             <li>Liste des élèves</li>
         </ul>
     </div>
 
-
-    <!-- Filter Bar -->
-<div class="card mg-b-20">
-    <div class="card-body py-3">
-        <form method="GET" action="{{ route('admin.etudiant.index') }}" class="row gutters-8 align-items-end">
-            <div class="col-xl-4 col-lg-4 col-12 form-group mb-0">
-                <label style="font-size: 12px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Recherche</label>
-                <input type="text" name="search" value="{{ request('search') }}"
-                    class="form-control" placeholder="Nom, Prénom ou Matricule...">
-            </div>
-            <div class="col-xl-3 col-lg-3 col-12 form-group mb-0">
-                <label style="font-size: 12px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Sexe</label>
-                <select name="sexe" class="form-control">
-                    <option value="">Tous</option>
-                    <option value="M" {{ request('sexe') == 'M' ? 'selected' : '' }}>Masculin</option>
-                    <option value="F" {{ request('sexe') == 'F' ? 'selected' : '' }}>Féminin</option>
-                </select>
-            </div>
-            <div class="col-xl-3 col-lg-3 col-12 form-group mb-0">
-                <label style="font-size: 12px; color: #6c757d; font-weight: 600; text-transform: uppercase;">Classe</label>
-                <select name="classe_id" class="form-control">
-                    <option value="">Toutes les classes</option>
-                    @foreach($classes as $classe)
-                        <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                            {{ $classe->nom }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-xl-2 col-lg-2 col-12 form-group mb-0 d-flex" style="gap: 8px;">
-                <button type="submit" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark" style="flex: 1;">
-                    <i class="fas fa-search"></i>
-                </button>
-                <a href="{{ route('admin.etudiant.index') }}"
-                    class="btn-fill-lg bg-blue-dark btn-hover-yellow"
-                    style="flex: 1; display: inline-flex; align-items: center; justify-content: center;">
-                    <i class="fas fa-times"></i>
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
-
-    <!-- Table -->
-    <div class="card height-auto">
+    <!-- Main Unified Table Card -->
+    <div class="card height-auto sa-table-card">
         <div class="card-body">
-            <div class="heading-layout1">
-                <div class="item-title">
-                    <h3>Tous les élèves</h3>
+            <div class="sa-table-header">
+                <div>
+                    <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                        <h3>Liste des Élèves</h3>
+                        @if($activeAnnee)
+                            <span class="sa-badge sa-badge-primary">
+                                <i class="fas fa-calendar-check"></i> {{ $activeAnnee->annee }}
+                            </span>
+                        @endif
+                    </div>
+                    <p class="sa-subtitle">{{ $etudiants->total() }} élève(s) enregistré(s) dans l'établissement</p>
                 </div>
+
                 <div class="d-flex flex-wrap" style="gap: 10px;">
+                    <a href="{{ route('admin.inscription.index') }}" class="btn btn-light"
+                        style="border-radius: 10px; font-weight: 600; padding: 10px 16px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; font-size: 13.5px;">
+                        <i class="fas fa-list-ul"></i> Liste Inscriptions
+                    </a>
                     @can('etudiants.create')
-                    <a href="{{ route('admin.etudiant.create') }}"
-                        class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark">
-                        <i class="fas fa-user-plus mg-r-5"></i> Nouvel élève
-                    </a>
-                    <a href="{{ route('admin.inscription.create') }}" 
-                        class="btn-fill-lg bg-blue-dark btn-hover-yellow text-white">
-                        <i class="fas fa-file-invoice mg-r-5"></i> Inscrire un élève
-                    </a>
+                        <a href="{{ route('admin.inscription.create') }}" class="btn-fill-lg bg-blue-dark btn-hover-yellow text-white"
+                            style="border-radius: 10px; font-weight: 600; padding: 10px 18px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;">
+                            <i class="fas fa-file-invoice"></i> Inscrire un élève
+                        </a>
+                        <a href="{{ route('admin.etudiant.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm"
+                            style="border-radius: 10px; font-weight: 600; padding: 10px 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;">
+                            <i class="fas fa-user-plus"></i> Nouvel élève
+                        </a>
                     @endcan
-                    <a href="{{ route('admin.inscription.index') }}" 
-                        class="btn-fill-lg bg-light text-dark shadow-sm">
-                        <i class="fas fa-list-ul mg-r-5"></i> Liste Inscriptions
-                    </a>
                 </div>
             </div>
 
-            <div class="table-responsive mt-3">
-                <table class="table display data-table text-nowrap">
+            <!-- Filter Bar -->
+            <form method="GET" action="{{ route('admin.etudiant.index') }}" class="sa-filter-bar">
+                <div style="flex: 1 1 240px;">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control"
+                        placeholder="Rechercher (Nom, Prénom ou Matricule)...">
+                </div>
+                <div style="flex: 0 1 170px;">
+                    <select name="sexe" class="form-control" onchange="this.form.submit()">
+                        <option value="">Tous genres</option>
+                        <option value="M" {{ request('sexe') === 'M' ? 'selected' : '' }}>Masculin</option>
+                        <option value="F" {{ request('sexe') === 'F' ? 'selected' : '' }}>Féminin</option>
+                    </select>
+                </div>
+                <div style="flex: 0 1 220px;">
+                    <select name="classe_id" class="form-control" onchange="this.form.submit()">
+                        <option value="">Toutes les classes</option>
+                        @foreach($classes as $classe)
+                            <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
+                                {{ $classe->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <button type="submit" class="btn-fill-sm btn-gradient-yellow btn-hover-bluedark"
+                        style="border-radius: 9px; height: 40px; padding: 0 18px; border: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    @if(request()->hasAny(['search', 'sexe', 'classe_id']) && (request('search') || request('sexe') || request('classe_id')))
+                        <a href="{{ route('admin.etudiant.index') }}" class="btn btn-light"
+                            style="border-radius: 9px; height: 40px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 13px; border: 1px solid #e2e8f0;">
+                            <i class="fas fa-times mr-1"></i> Réinitialiser
+                        </a>
+                    @endif
+                </div>
+            </form>
+
+            <!-- Table -->
+            <div class="sa-table-wrap">
+                <table class="table sa-table">
                     <thead>
                         <tr>
                             <th>Matricule</th>
                             <th>Élève</th>
-                            <th>Sexe</th>
                             <th>Inscription {{ $activeAnnee->annee ?? '' }}</th>
-                            <th>Parents</th>
-                            <th>Date naiss.</th>
+                            <th>Parents / Tuteurs</th>
                             <th>Téléphone</th>
-                            <th class="text-center">Actions</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($etudiants as $etudiant)
-                        <tr>
+                            @php
+                                $currentInscription = $etudiant->inscriptions->first();
+                            @endphp
+                            <tr>
                                 <td>
-                                    <a href="{{ route('admin.etudiant.show', $etudiant->id) }}"
-                                        class="font-weight-bold text-primary">
-                                        {{ $etudiant->matricule }}
+                                    <a href="{{ route('admin.etudiant.show', $etudiant->id) }}" style="text-decoration: none;">
+                                        <span class="sa-badge sa-badge-muted" style="font-family: monospace; font-weight: 700;">
+                                            {{ $etudiant->matricule ?? '—' }}
+                                        </span>
                                     </a>
                                 </td>
                                 <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar-sm mr-3">
-                                            @if($etudiant->photo)
-                                                <img src="{{ Storage::disk('public')->url($etudiant->photo) }}" alt="{{ $etudiant->nom }}"
-                                                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #e8e8e8;">
-                                            @else
-                                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white font-weight-bold" 
-                                                     style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); font-size: 13px;">
-                                                    {{ strtoupper(substr($etudiant->prenom, 0, 1)) }}{{ strtoupper(substr($etudiant->nom, 0, 1)) }}
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="identity">
-                                            <div class="font-weight-600 text-dark">{{ $etudiant->nom }} {{ $etudiant->prenom }}</div>
-                                            <small class="text-muted">{{ $etudiant->sexe == 'M' ? 'Garçon' : 'Fille' }}</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    @if($etudiant->sexe == 'M')
-                                        <span class="badge badge-pill" style="background-color: #e3f2fd; color: #1976d2;">M</span>
-                                    @else
-                                        <span class="badge badge-pill" style="background-color: #fce4ec; color: #c62828;">F</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @php
-                                        $currentInscription = $etudiant->inscriptions->first();
-                                    @endphp
-                                    @if($currentInscription)
-                                        <div class="inscription-status">
-                                            <span class="badge badge-success p-2 px-3" style="border-radius: 20px;">
-                                                <i class="fas fa-check-circle mr-1"></i> Inscrit
-                                            </span>
-                                            <div class="small text-muted mt-1">
-                                                {{ $currentInscription->classe->nom ?? 'Classe N/A' }}
+                                    <a href="{{ route('admin.etudiant.show', $etudiant->id) }}" class="d-flex align-items-center" style="text-decoration: none;">
+                                        @if($etudiant->photo)
+                                            <img src="{{ Storage::disk('public')->url($etudiant->photo) }}" alt="{{ $etudiant->nom }}"
+                                                style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; margin-right: 12px; flex-shrink: 0;">
+                                        @else
+                                            <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #6366f1); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; margin-right: 12px; flex-shrink: 0;">
+                                                {{ strtoupper(substr($etudiant->prenom, 0, 1)) }}{{ strtoupper(substr($etudiant->nom, 0, 1)) }}
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <div style="font-weight: 700; color: #1e293b; font-size: 14px;">
+                                                {{ $etudiant->nom }} {{ $etudiant->prenom }}
+                                            </div>
+                                            <div style="font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                                                <span style="color: {{ $etudiant->sexe === 'F' ? '#db2777' : '#2563eb' }}; font-weight: 600;">
+                                                    {{ $etudiant->sexe === 'F' ? 'Féminin' : 'Masculin' }}
+                                                </span>
+                                                @if($etudiant->date_naissance)
+                                                    <span>&bull; Né(e) le {{ \Carbon\Carbon::parse($etudiant->date_naissance)->format('d/m/Y') }}</span>
+                                                @endif
                                             </div>
                                         </div>
-                                    @else
-                                        <span class="badge badge-light border p-2 px-3 text-muted" style="border-radius: 20px;">
-                                            <i class="fas fa-times-circle mr-1"></i> Non inscrit
+                                    </a>
+                                </td>
+                                <td>
+                                    @if($currentInscription)
+                                        <span class="sa-badge sa-badge-success">
+                                            <i class="fas fa-check-circle"></i> {{ $currentInscription->classe->nom ?? 'Inscrit' }}
                                         </span>
+                                    @else
+                                        <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                            <span class="sa-badge sa-badge-muted">Non inscrit</span>
+                                            @can('etudiants.update')
+                                                <a href="{{ route('admin.inscription.create', ['student_id' => $etudiant->id]) }}"
+                                                    style="font-size: 12px; font-weight: 700; color: #d97706;">
+                                                    + Inscrire
+                                                </a>
+                                            @endcan
+                                        </div>
                                     @endif
                                 </td>
                                 <td>
                                     @if($etudiant->parents && $etudiant->parents->count())
-                                        @foreach($etudiant->parents as $parent)
-                                            <div class="small">{{ $parent->nom }} {{ $parent->prenom }}</div>
+                                        @foreach($etudiant->parents->take(2) as $parent)
+                                            <div style="font-size: 13px; color: #334155; font-weight: 600;">
+                                                {{ $parent->nom }} {{ $parent->prenom }}
+                                                @if($parent->telephone)
+                                                    <small class="text-muted font-weight-normal">({{ $parent->telephone }})</small>
+                                                @endif
+                                            </div>
                                         @endforeach
                                     @else
-                                        <span class="text-muted small">-</span>
+                                        <span class="text-muted">—</span>
                                     @endif
                                 </td>
-                                <td>{{ $etudiant->date_naissance ? \Carbon\Carbon::parse($etudiant->date_naissance)->format('d/m/Y') : '-' }}</td>
-                                <td>{{ $etudiant->phone ?? '-' }}</td>
-                                <td class="text-center">
-                                    <div class="dropdown">
-                                        <button class="btn btn-light btn-sm dropdown-toggle shadow-sm border-0" type="button" data-toggle="dropdown">
-                                            <i class="fas fa-ellipsis-v"></i>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right shadow border-0">
-                                            <a class="dropdown-item" href="{{ route('admin.etudiant.show', $etudiant->id) }}">
-                                                <i class="fas fa-eye text-primary mr-2"></i> Profil complet
+                                <td style="font-size: 13.5px; color: #475569;">
+                                    {{ $etudiant->phone ?? '—' }}
+                                </td>
+                                <td class="text-right">
+                                    <div class="sa-actions">
+                                        <a href="{{ route('admin.etudiant.show', $etudiant->id) }}" class="sa-action-btn sa-action-view" title="Profil complet">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{{ route('admin.etudiant.documents.index', $etudiant->id) }}" class="sa-action-btn sa-action-key" title="Documents">
+                                            <i class="fas fa-folder-open"></i>
+                                        </a>
+                                        <a href="{{ route('admin.etudiant.fiche', $etudiant->id) }}" target="_blank" class="sa-action-btn sa-action-view" title="Fiche PDF">
+                                            <i class="fas fa-print"></i>
+                                        </a>
+                                        @can('etudiants.update')
+                                            <a href="{{ route('admin.etudiant.edit', $etudiant->id) }}" class="sa-action-btn sa-action-edit" title="Modifier">
+                                                <i class="fas fa-edit"></i>
                                             </a>
-                                            <a class="dropdown-item" href="{{ route('admin.etudiant.fiche', $etudiant->id) }}" target="_blank">
-                                                <i class="fas fa-print text-warning mr-2"></i> Fiche élève
-                                            </a>
-                                            <a class="dropdown-item" href="{{ route('admin.etudiant.documents.index', $etudiant->id) }}">
-                                                <i class="fas fa-file-alt text-info mr-2"></i> Documents
-                                            </a>
-                                            @can('etudiants.update')
-                                            <a class="dropdown-item" href="{{ route('admin.etudiant.edit', $etudiant->id) }}">
-                                                <i class="fas fa-edit text-success mr-2"></i> Modifier infos
-                                            </a>
-                                            @if(!$currentInscription)
-                                                <div class="dropdown-divider"></div>
-                                                <a class="dropdown-item font-weight-bold text-warning" href="{{ route('admin.inscription.create', ['student_id' => $etudiant->id]) }}">
-                                                    <i class="fas fa-file-invoice mr-2"></i> Inscrire cet élève
-                                                </a>
-                                            @endif
-                                            @endcan
-                                            @can('etudiants.delete')
-                                            <div class="dropdown-divider"></div>
-                                            <form action="{{ route('admin.etudiant.destroy', $etudiant->id) }}" method="POST" onsubmit="return confirm('Supprimer cet élève ?');">
+                                        @endcan
+                                        @can('etudiants.delete')
+                                            <form action="{{ route('admin.etudiant.destroy', $etudiant->id) }}" method="POST"
+                                                onsubmit="return confirm('Confirmer la suppression de {{ $etudiant->nom }} {{ $etudiant->prenom }} ?');"
+                                                style="margin: 0; display: inline;">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="dropdown-item text-danger">
-                                                    <i class="fas fa-trash-alt mr-2"></i> Supprimer
+                                                <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer">
+                                                    <i class="fas fa-trash-alt"></i>
                                                 </button>
                                             </form>
-                                            @endcan
-                                        </div>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center py-4 text-muted">
-                                    <i class="flaticon-classmates fa-2x d-block mb-2" style="opacity: 0.3;"></i>
-                                    Aucun élève enregistré
+                                <td colspan="6" class="sa-empty">
+                                    <i class="fas fa-user-graduate"></i>
+                                    Aucun élève enregistré pour ces critères.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
-                <div class="mt-4 d-flex justify-content-center">
-                    {{ $etudiants->links() }}
-                </div>
+            </div>
+
+            <div class="sa-pagination">
+                {{ $etudiants->links() }}
             </div>
         </div>
     </div>
-
-<style>
-    .avatar-sm { flex-shrink: 0; }
-    .identity .font-weight-600 { font-size: 15px; letter-spacing: 0.2px; }
-    .dropdown-item { padding: 10px 20px; font-size: 14px; transition: all 0.2s; }
-    .dropdown-item:hover { background-color: #f8f9fa; transform: translateX(5px); }
-    .badge-pill { font-weight: 600; padding: 4px 12px; }
-    .table tbody tr:hover { background-color: #fcfcfc; transition: background 0.3s; }
-</style>
 
 @endsection

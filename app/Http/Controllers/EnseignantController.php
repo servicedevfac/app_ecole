@@ -13,10 +13,36 @@ class EnseignantController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $enseignants = Enseignant::paginate(10);
-        return view('admin.enseignant.index', compact('enseignants'));
+        $query = Enseignant::withCount('affectations');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'like', "%{$search}%")
+                    ->orWhere('prenom', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('telephone', 'like', "%{$search}%")
+                    ->orWhere('specialite', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('specialite')) {
+            $query->where('specialite', $request->specialite);
+        }
+
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->statut);
+        }
+
+        $enseignants = $query->orderBy('nom')->orderBy('prenom')->paginate(10)->withQueryString();
+        $specialites = Enseignant::whereNotNull('specialite')
+            ->distinct()
+            ->orderBy('specialite')
+            ->pluck('specialite');
+
+        return view('admin.enseignant.index', compact('enseignants', 'specialites'));
     }
 
     /**
@@ -84,8 +110,16 @@ class EnseignantController extends Controller
      */
     public function show(Enseignant $enseignant)
     {
-        $enseignant->load(['user', 'affectations.matiere', 'affectations.classe', 'affectations.anneeScolaire', 'evaluations.matiere']);
-        return view('admin.enseignant.show', compact('enseignant'));
+        $enseignant->load(['user', 'affectations.matiere', 'affectations.classe', 'affectations.anneeScolaire']);
+
+        $ownerIds = array_values(array_filter([$enseignant->id, $enseignant->user_id]));
+        $evaluations = \App\Models\Evaluation::whereIn('enseignant_id', $ownerIds)
+            ->with(['matiere', 'classe'])
+            ->latest('date_evaluation')
+            ->take(10)
+            ->get();
+
+        return view('admin.enseignant.show', compact('enseignant', 'evaluations'));
     }
 
 

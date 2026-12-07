@@ -32,12 +32,18 @@ class InscriptionController extends Controller
             });
         }
 
-        if ($request->has('status') && $request->status != '') {
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $inscriptions = $query->orderBy('created_at', 'desc')->paginate(10);
-        return view('admin.etudiant.inscription.index', compact('inscriptions'));
+        if ($request->filled('classe_id')) {
+            $query->where('classe_id', $request->classe_id);
+        }
+
+        $inscriptions = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        $classes = Classe::orderBy('nom')->get();
+
+        return view('admin.etudiant.inscription.index', compact('inscriptions', 'classes'));
     }
     /**
      * Show the form for creating a new resource.

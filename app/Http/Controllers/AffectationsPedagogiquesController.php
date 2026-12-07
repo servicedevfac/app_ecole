@@ -48,13 +48,18 @@ class AffectationsPedagogiquesController extends Controller
     /**
      * Formulaire de création
      */
-    public function create()
+    public function create(Request $request)
     {
         return view('admin.enseignant.affectations.create', [
-            'enseignants' => Enseignant::orderBy('nom')->get(),
+            'enseignants' => Enseignant::orderBy('nom')->orderBy('prenom')->get(),
             'matieres' => Matiere::orderBy('nom')->get(),
-            'classes' => Classe::orderBy('nom')->get(),
+            'classes' => Classe::with('niveau')->orderBy('nom')->get(),
             'annees' => Annee_scolaire::where('status', 'actif')->get(),
+            'recentAffectations' => AffectationsPedagogiques::with(['enseignant', 'matiere', 'classe', 'anneeScolaire'])
+                ->latest()
+                ->take(10)
+                ->get(),
+            'selectedEnseignantId' => $request->query('enseignant_id'),
         ]);
     }
 

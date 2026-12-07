@@ -55,7 +55,7 @@ class StudentController extends Controller
             });
         }
 
-        $etudiants = $query->orderBy('nom')->orderBy('prenom')->paginate(10);
+        $etudiants = $query->orderBy('nom')->orderBy('prenom')->paginate(10)->withQueryString();
         $classes = \App\Models\Classe::orderBy('nom')->get();
 
         return view('admin.etudiant.index', compact('etudiants', 'classes', 'activeAnnee'));

@@ -255,41 +255,17 @@
                                         class="flaticon-calendar"></i><span>Tableau de bord</span></a>
                             </li>
                             @can('etudiants.view')
-                                <li class="nav-item sidebar-nav-item">
-                                    <a href="#" class="nav-link"><i class="flaticon-classmates"></i><span>Élèves</span></a>
-                                    <ul class="nav sub-group-menu">
-                                        <li class="nav-item">
-                                            <a href="{{ route('admin.etudiant.index') }}" class="nav-link"><i
-                                                    class="fas fa-angle-right"></i>Gestion / Inscriptions</a>
-                                        </li>
-                                        @can('etudiants.create')
-                                            <li class="nav-item">
-                                                <a href="{{ route('admin.etudiant.create') }}" class="nav-link"><i
-                                                        class="fas fa-angle-right"></i>Ajouter un élève</a>
-                                            </li>
-                                        @endcan
-                                    </ul>
-                                </li>
+                               <li class="nav-item">
+                                 <a href="{{ route('admin.etudiant.index') }}" class="nav-link"><i
+                                        class="flaticon-classmates"></i><span>Gestion des élèves</span></a>
+                               </li>
                             @endcan
                             @role('staff|admin')
-                            <li class="nav-item sidebar-nav-item">
-                                <a href="#" class="nav-link"><i
-                                        class="flaticon-multiple-users-silhouette"></i><span>Enseignants</span></a>
-                                <ul class="nav sub-group-menu">
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.enseignant.index') }}" class="nav-link"><i
-                                                class="fas fa-angle-right"></i>Tous les enseignants</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.enseignant.create') }}" class="nav-link"><i
-                                                class="fas fa-angle-right"></i>Ajouter un enseignant</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.affectation.create') }}" class="nav-link"><i
-                                                class="fas fa-angle-right"></i>Affecter à une classe</a>
-                                    </li>
-                                </ul>
+                            <li class="nav-item">
+                                <a href="{{ route('admin.enseignant.index') }}" class="nav-link"><i
+                                        class="flaticon-multiple-users-silhouette"></i><span>Enseignant</span></a>
                             </li>
+
                             <li class="nav-item sidebar-nav-item">
                                 <a href="#" class="nav-link"><i class="flaticon-technological"></i><span>Parents</span></a>
                                 <ul class="nav sub-group-menu">
