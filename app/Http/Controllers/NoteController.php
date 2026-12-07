@@ -20,7 +20,7 @@ class NoteController extends Controller
             abort(403, 'Notes déjà validées');
         }
 
-        // Récupérer les étudiants via les inscriptions valides pour la classe de l'évaluation
+        // Récupérer les élèves via les inscriptions valides pour la classe de l'évaluation
         $students = Student::whereHas('inscriptions', function($query) use ($evaluation) {
             $query->where('classe_id', $evaluation->classe_id)
                   ->where('status', 'inscrite'); // ou autre statut valide

@@ -170,7 +170,7 @@ class DashboardController extends Controller
             $myEvaluations = Evaluation::where('enseignant_id', $enseignant->id)->latest()->take(5)->get();
             $myEvaluationsCount = Evaluation::where('enseignant_id', $enseignant->id)->count();
 
-            // Étudiants uniques dans ses classes - utilisation de la table inscription
+            // élèves uniques dans ses classes - utilisation de la table inscription
             $myStudentsCount = Inscription::whereIn('classe_id', $myClasses->pluck('id'))->count();
 
             $anneeActive = Annee_scolaire::active();

@@ -34,8 +34,8 @@
                             <i class="flaticon-classmates"></i>
                         </div>
                         <div class="text-right">
-                            <div class="text-muted small text-uppercase font-bold tracking-1">Étudiants</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter" data-num="{{ $students }}">{{ $students }}</h2>
+                            <div class="text-muted small text-uppercase font-bold tracking-1">élèves</div>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $students }}</h2>
                         </div>
                     </div>
                 </div>
@@ -50,7 +50,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Enseignants</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter" data-num="{{ $teachers }}">{{ $teachers }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $teachers }}</h2>
                         </div>
                     </div>
                 </div>
@@ -65,7 +65,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Classes</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter" data-num="{{ $dashboardClasses }}">{{ $dashboardClasses }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $dashboardClasses }}</h2>
                         </div>
                     </div>
                 </div>
@@ -80,7 +80,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Inscriptions</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter" data-num="{{ $inscriptionsCount }}">{{ $inscriptionsCount }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $inscriptionsCount }}</h2>
                         </div>
                     </div>
                 </div>
@@ -476,7 +476,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data: {
                 labels: window.studentsPerClass.map(item => item.label),
                 datasets: [{
-                    label: 'Étudiants',
+                    label: 'élèves',
                     data: window.studentsPerClass.map(item => item.count),
                     backgroundColor: ['#3f7afc', '#ffa001', '#00c853', '#ff0000', '#3f7afc', '#9575cd', '#00c853', '#ff0000', '#3f7afc', '#9575cd', '#00c853', '#ff0000', '#3f7afc', '#9575cd'],
 

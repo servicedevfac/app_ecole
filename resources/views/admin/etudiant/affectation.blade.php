@@ -3,7 +3,7 @@
 @section('content')
 
     <div class="breadcrumbs-area">
-        <h3>Étudiants</h3>
+        <h3>élèves</h3>
         <ul>
             <li><a href="{{route('dashboard')}}">Tableau de bord</a></li>
             <li>Inscription</li>

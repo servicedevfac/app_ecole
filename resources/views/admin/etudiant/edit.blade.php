@@ -1,10 +1,10 @@
 @extends('layouts.app')
 @section('content')
     <div class="breadcrumbs-area">
-        <h3>Étudiants</h3>
+        <h3>élèves</h3>
         <ul>
             <li>
-                <a href="{{ route('admin.etudiant.index') }}">Étudiants</a>
+                <a href="{{ route('admin.etudiant.index') }}">élèves</a>
             </li>
             <li>Modifier l'étudiant</li>
         </ul>

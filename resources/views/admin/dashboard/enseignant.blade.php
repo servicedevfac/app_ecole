@@ -34,7 +34,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Mes Élèves</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter">{{ $myStudentsCount }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $myStudentsCount }}</h2>
                         </div>
                     </div>
                 </div>
@@ -49,7 +49,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Mes Classes</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter">{{ $myClassesCount }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $myClassesCount }}</h2>
                         </div>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                         </div>
                         <div class="text-right">
                             <div class="text-muted small text-uppercase font-bold tracking-1">Mes Évaluations</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue counter">{{ $myEvaluationsCount }}</h2>
+                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $myEvaluationsCount }}</h2>
                         </div>
                     </div>
                 </div>

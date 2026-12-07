@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *  - Relation ecole() prête à l'emploi
  *
  * @example Bypass ponctuel :
- *   Student::withoutEcoleScope()->get();       // tous les étudiants
+ *   Student::withoutEcoleScope()->get();       // tous les élèves
  *   Classe::withoutEcoleScope()->find(5);      // ignore le filtre tenant
  *
  * @example Usage normal (filtré automatiquement) :

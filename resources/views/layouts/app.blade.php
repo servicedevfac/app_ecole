@@ -425,8 +425,6 @@
     <script src="{{ url('js/popper.min.js') }}"></script>
     <!-- Bootstrap js -->
     <script src="{{ url('js/bootstrap.min.js') }}"></script>
-    <!-- Counterup Js -->
-    <script src="{{ url('js/jquery.counterup.min.js') }}"></script>
     <!-- Moment Js -->
     <script src="{{ url('js/moment.min.js') }}"></script>
     <!-- Waypoints Js -->

@@ -80,7 +80,7 @@ class Ecole extends Model
     }
 
     /**
-     * Les étudiants inscrits dans cette école.
+     * Les élèves inscrits dans cette école.
      */
     public function etudiants()
     {

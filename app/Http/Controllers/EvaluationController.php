@@ -131,7 +131,7 @@ class EvaluationController extends Controller
      */
     public function show(Evaluation $evaluation)
     {
-        // Récupérer les étudiants via les inscriptions valides pour la classe de l'évaluation
+        // Récupérer les élèves via les inscriptions valides pour la classe de l'évaluation
         $students = Student::whereHas('inscriptions', function ($query) use ($evaluation) {
             $query->where('classe_id', $evaluation->classe_id)
                 ->where('status', 'inscrite');

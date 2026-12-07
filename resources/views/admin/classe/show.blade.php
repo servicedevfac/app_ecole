@@ -48,7 +48,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <p class="text-uppercase mb-1 small font-weight-bold opacity-75">Étudiants Inscrits</p>
+                            <p class="text-uppercase mb-1 small font-weight-bold opacity-75">élèves Inscrits</p>
                             <h2 class="mb-0 font-weight-bold">{{ $nombre_etudiants }}</h2>
                         </div>
                         <div class="icon-shape shadow-sm rounded-circle bg-white text-blue">
