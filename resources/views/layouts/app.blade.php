@@ -265,19 +265,9 @@
                                 <a href="{{ route('admin.enseignant.index') }}" class="nav-link"><i
                                         class="flaticon-multiple-users-silhouette"></i><span>Enseignant</span></a>
                             </li>
-
-                            <li class="nav-item sidebar-nav-item">
-                                <a href="#" class="nav-link"><i class="flaticon-technological"></i><span>Parents</span></a>
-                                <ul class="nav sub-group-menu">
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.parent.index') }}" class="nav-link"><i
-                                                class="fas fa-angle-right"></i>Tous les parents</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.parent.create') }}" class="nav-link"><i
-                                                class="fas fa-angle-right"></i>Ajouter un parent</a>
-                                    </li>
-                                </ul>
+                               <li class="nav-item">
+                                <a href="{{ route('admin.parent.index') }}" class="nav-link"><i
+                                        class="flaticon-multiple-users-silhouette"></i><span>Gestion des parents</span></a>
                             </li>
                             @endrole
                             <li class="nav-item">
