@@ -177,29 +177,60 @@ class StudentController extends Controller
     public function show(string $id)
     {
         Gate::authorize('etudiants.view');
-        // ✅ 1️⃣ récupérer l'étudiant existant
 
-
-
-
-        $etudiant = Student::findOrFail($id);
-
-        $inscription = $etudiant->inscriptions()
-            ->where('status', 'inscrite')
-            ->first();
-
-        $factures = $inscription?->factures ?? collect();
-
-        $etudiant->load([
+        $etudiant = Student::with([
             'parents',
             'inscriptions.anneeScolaire',
             'inscriptions.cycle',
             'inscriptions.niveau',
             'inscriptions.classe',
             'notes.evaluation.matiere',
-        ]);
+        ])->findOrFail($id);
 
-        return view('admin.etudiant.show', compact('etudiant', 'factures'));
+        $activeInscription = $etudiant->inscriptions->firstWhere('status', 'inscrite')
+            ?? $etudiant->inscriptions->sortByDesc('id')->first();
+
+        $inscriptionIds = $etudiant->inscriptions->pluck('id');
+        $factures = $inscriptionIds->isNotEmpty()
+            ? Facture::whereIn('inscription_id', $inscriptionIds)->with('payments')->latest()->get()
+            : collect();
+
+        $totalDu = (float) $factures->sum('montant_total');
+        $soldeRestant = (float) $factures->sum('reste');
+        $totalPaye = max(0, $totalDu - $soldeRestant);
+
+        $absencesCount = \App\Models\Presence::where('student_id', $etudiant->id)
+            ->whereIn('statut', ['absent', 'Absent'])
+            ->count();
+
+        $documentsCount = \App\Models\StudentDocument::where('student_id', $etudiant->id)->count();
+
+        $totalPoints = 0;
+        $totalCoeffs = 0;
+        foreach ($etudiant->notes as $note) {
+            if ($note->evaluation && is_numeric($note->note)) {
+                $noteMax = (float) ($note->evaluation->note_max ?: 20);
+                $coeff = (float) ($note->evaluation->coefficient ?: 1);
+                if ($noteMax > 0 && $coeff > 0) {
+                    $normalized = ((float) $note->note / $noteMax) * 20;
+                    $totalPoints += $normalized * $coeff;
+                    $totalCoeffs += $coeff;
+                }
+            }
+        }
+        $moyenneGenerale = $totalCoeffs > 0 ? round($totalPoints / $totalCoeffs, 2) : null;
+
+        return view('admin.etudiant.show', compact(
+            'etudiant',
+            'factures',
+            'activeInscription',
+            'moyenneGenerale',
+            'soldeRestant',
+            'totalDu',
+            'totalPaye',
+            'absencesCount',
+            'documentsCount'
+        ));
     }
 
     /**

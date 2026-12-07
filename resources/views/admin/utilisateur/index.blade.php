@@ -3,54 +3,13 @@
 @section('content')
 
     <div class="breadcrumbs-area">
-        <h3 style="font-weight: 800; color: #2d3748;">Comptes directeurs & Utilisateurs</h3>
+        <h3 style="font-weight: 800; color: #2d3748;">
+            {{ auth()->user()->hasRole('Super Admin') ? 'Comptes directeurs' : 'Utilisateurs' }}
+        </h3>
         <ul>
             <li><a href="{{ route('dashboard') }}">Accueil</a></li>
-            <li>Tous les comptes</li>
+            <li>{{ auth()->user()->hasRole('Super Admin') ? 'Administrateurs des établissements' : 'Tous les comptes' }}</li>
         </ul>
-    </div>
-
-    <!-- Summary Cards -->
-    <div class="row gutters-20">
-        <div class="col-xl-4 col-lg-4 col-md-6 col-12 mg-b-20">
-            <div class="dashboard-summery-one h-100 mb-0 d-flex align-items-center" style="border-top: 4px solid #667eea; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); background: #fff; padding: 22px;">
-                <div class="d-flex align-items-center justify-content-between w-100">
-                    <div class="item-icon d-flex align-items-center justify-content-center flex-shrink-0" style="background: linear-gradient(135deg, #667eea, #764ba2); width: 60px; height: 60px; border-radius: 12px;">
-                        <i class="fas fa-users text-white" style="font-size: 24px;"></i>
-                    </div>
-                    <div class="item-content text-right ml-3">
-                        <h6 class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1px; color: #777;">Total Utilisateurs</h6>
-                        <h2 class="text-dark font-weight-bold mb-0" style="font-size: 28px;">{{ $users->total() }}</h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-4 col-lg-4 col-md-6 col-12 mg-b-20">
-            <div class="dashboard-summery-one h-100 mb-0 d-flex align-items-center" style="border-top: 4px solid #48bb78; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); background: #fff; padding: 22px;">
-                <div class="d-flex align-items-center justify-content-between w-100">
-                    <div class="item-icon d-flex align-items-center justify-content-center flex-shrink-0" style="background: linear-gradient(135deg, #48bb78, #38a169); width: 60px; height: 60px; border-radius: 12px;">
-                        <i class="fas fa-school text-white" style="font-size: 24px;"></i>
-                    </div>
-                    <div class="item-content text-right ml-3">
-                        <h6 class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1px; color: #777;">Avec École (page)</h6>
-                        <h2 class="text-dark font-weight-bold mb-0" style="font-size: 28px;">{{ $users->whereNotNull('ecole_id')->count() }}</h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-4 col-lg-4 col-md-12 col-12 mg-b-20">
-            <div class="dashboard-summery-one h-100 mb-0 d-flex align-items-center" style="border-top: 4px solid #f6ad55; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); background: #fff; padding: 22px;">
-                <div class="d-flex align-items-center justify-content-between w-100">
-                    <div class="item-icon d-flex align-items-center justify-content-center flex-shrink-0" style="background: linear-gradient(135deg, #f6ad55, #ed8936); width: 60px; height: 60px; border-radius: 12px;">
-                        <i class="fas fa-shield-alt text-white" style="font-size: 24px;"></i>
-                    </div>
-                    <div class="item-content text-right ml-3">
-                        <h6 class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1px; color: #777;">Globaux (page)</h6>
-                        <h2 class="text-dark font-weight-bold mb-0" style="font-size: 28px;">{{ $users->whereNull('ecole_id')->count() }}</h2>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Main Table -->
@@ -58,16 +17,21 @@
         <div class="card-body">
             <div class="sa-table-header">
                 <div>
-                    <h3>Liste des Comptes</h3>
-                    <p class="sa-subtitle">Gérez les accès administrateurs, directeurs et personnels de la plateforme</p>
+                    <h3>{{ auth()->user()->hasRole('Super Admin') ? 'Administrateurs des Établissements' : 'Liste des Comptes' }}</h3>
+                    <p class="sa-subtitle">
+                        {{ auth()->user()->hasRole('Super Admin')
+                            ? 'Comptes administrateurs rattachés aux établissements de la plateforme'
+                            : 'Gérez les comptes utilisateurs de votre établissement' }}
+                    </p>
                 </div>
                 @can('utilisateurs.create')
                     <a href="{{ route('admin.user.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm" style="border-radius: 10px; font-weight: 600; padding: 10px 20px;">
-                        <i class="fas fa-plus mr-2"></i> Créer un utilisateur
+                        <i class="fas fa-plus mr-2"></i> {{ auth()->user()->hasRole('Super Admin') ? 'Créer un administrateur' : 'Créer un utilisateur' }}
                     </a>
                 @endcan
             </div>
 
+            @role('Super Admin')
             <!-- Filter Bar -->
             <form action="{{ route('admin.user.index') }}" method="GET" class="sa-filter-bar">
                 <div style="min-width: 240px; flex: 0 1 300px;">
@@ -84,6 +48,7 @@
                     </a>
                 @endif
             </form>
+            @endrole
 
             <div class="sa-table-wrap">
                 <table class="table sa-table">
@@ -124,7 +89,9 @@
                                 </td>
                                 <td>
                                     @foreach($user->roles as $role)
-                                        <span class="sa-badge sa-badge-primary">{{ $role->name }}</span>
+                                        <span class="sa-badge sa-badge-primary">
+                                            {{ $role->name === 'admin' ? 'Administrateur' : $role->name }}
+                                        </span>
                                     @endforeach
                                 </td>
                                 <td class="text-right">
@@ -153,7 +120,7 @@
                             <tr>
                                 <td colspan="4" class="sa-empty">
                                     <i class="fas fa-users-slash"></i>
-                                    Aucun utilisateur trouvé.
+                                    {{ auth()->user()->hasRole('Super Admin') ? 'Aucun administrateur d\'établissement trouvé.' : 'Aucun utilisateur trouvé.' }}
                                 </td>
                             </tr>
                         @endforelse

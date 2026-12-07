@@ -11,43 +11,7 @@
         </ul>
     </div>
 
-    <div class="row">
-        <!-- Stats Cards -->
-        <div class="col-xl-4 col-sm-6 col-12">
-            <div class="dashboard-summery-one mg-b-20">
-                <div class="row align-items-center">
-                    <div class="col-6">
-                        <div class="item-icon bg-light-blue shadow-sm">
-                            <i class="flaticon-classmates text-blue"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="item-content">
-                            <div class="item-title">Total Classes</div>
-                            <div class="item-number"><span class="text-dark font-weight-bold">{{ $allClasses->count() }}</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-4 col-sm-6 col-12">
-            <div class="dashboard-summery-one mg-b-20">
-                <div class="row align-items-center">
-                    <div class="col-6">
-                        <div class="item-icon bg-light-green shadow-sm">
-                            <i class="flaticon-user text-green"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="item-content">
-                            <div class="item-title">Élèves Totaux</div>
-                            <div class="item-number"><span class="text-dark font-weight-bold">{{ $allClasses->sum(fn($c) => $c->inscriptions->count()) }}</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Classe Table Area Start Here -->
     <div class="card height-auto shadow-sm">
@@ -109,22 +73,22 @@
                                     <i class="fas fa-users mg-r-5"></i> {{ $classe->inscriptions->count() }} Élèves
                                 </span>
                             </td>
-                            <td>
-                                <div class="d-flex justify-content-center" style="gap: 10px;">
-                                    <a href="{{ route('admin.classe.show', $classe->id) }}" class="btn btn-sm bg-light text-blue border-blue" title="Voir détails">
+                            <td class="align-middle text-center">
+                                <div class="sa-actions justify-content-center">
+                                    <a href="{{ route('admin.classe.show', $classe->id) }}" class="sa-action-btn sa-action-view" title="Voir détails">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    <a href="{{ route('admin.classe.export_students', $classe->id) }}" class="btn btn-sm bg-light text-warning border-warning" title="Exporter la liste des élèves">
+                                    <a href="{{ route('admin.classe.export_students', $classe->id) }}" class="sa-action-btn sa-action-key" title="Exporter la liste des élèves">
                                         <i class="fas fa-file-pdf"></i>
                                     </a>
-                                    <a href="{{ route('admin.classe.edit', $classe->id) }}" class="btn btn-sm bg-light text-success border-success" title="Modifier">
+                                    <a href="{{ route('admin.classe.edit', $classe->id) }}" class="sa-action-btn sa-action-edit" title="Modifier">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <form action="{{ route('admin.classe.destroy', $classe->id) }}" method="POST" class="d-inline">
+                                    <form action="{{ route('admin.classe.destroy', $classe->id) }}" method="POST" style="margin: 0; display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm bg-light text-danger border-danger" title="Supprimer" onclick="return confirm('Confirmer la suppression de cette classe ?');">
-                                            <i class="fas fa-trash"></i>
+                                        <button type="submit" class="sa-action-btn sa-action-delete" title="Supprimer" onclick="return confirm('Confirmer la suppression de cette classe ?');">
+                                            <i class="fas fa-trash-alt"></i>
                                         </button>
                                     </form>
                                 </div>

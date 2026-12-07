@@ -92,10 +92,7 @@
                             <div class="item-content">
                                 <ul class="settings-list">
                                     <li><a href="{{ auth()->user()->hasRole('parent') ? route('parent.profile') : '#' }}"><i class="flaticon-user"></i>Mon Profil</a></li>
-                                    <li><a href="#"><i class="flaticon-list"></i>Tâches</a></li>
-                                    <li><a href="#"><i
-                                                class="flaticon-chat-comment-oval-speech-bubble-with-text-lines"></i>Message</a>
-                                    </li>
+                                    
                                     @if(auth()->check() && auth()->user()->hasRole('Super Admin'))
                                         <li><a href="{{ route('admin.user.edit', Auth::user()?->id) }}"><i
                                                     class="flaticon-gear-loading"></i>Paramètres du compte</a></li>

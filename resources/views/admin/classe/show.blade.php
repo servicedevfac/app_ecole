@@ -390,7 +390,7 @@
         color: #7f8c8d;
         font-weight: 600;
         text-transform: uppercase;
-        font-size: 0.75rem;
+        font-size: 13px !important;
         letter-spacing: 0.5px;
         border-top: none;
         padding: 15px;
@@ -399,6 +399,7 @@
         padding: 12px 15px;
         vertical-align: middle;
         border-bottom: 1px solid #f1f3f5;
+        font-size: 14px;
     }
     
     /* Avatar Circle */
@@ -413,7 +414,7 @@
         overflow: hidden;
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-label { font-weight: bold; color: #6c757d; font-size: 0.8rem; }
+    .avatar-label { font-weight: bold; color: #6c757d; font-size: 13px; }
     
     .avatar-sm { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
     
@@ -425,9 +426,9 @@
     
     /* Timetable Grid */
     .timetable-grid { border-collapse: separate; border-spacing: 5px; }
-    .timetable-grid thead th { border: none; padding: 15px 5px; color: #2c3e50; font-weight: 700; background: none; }
+    .timetable-grid thead th { border: none; padding: 15px 5px; color: #2c3e50; font-weight: 700; background: none; font-size: 14px; }
     .time-slot { background: #f8f9fa; border-radius: 10px; min-width: 100px; padding: 15px 5px !important; }
-    .time-start { display: block; font-size: 1.1rem; color: #2c3e50; }
+    .time-start { display: block; font-size: 14px; color: #2c3e50; }
     .time-divider { display: block; height: 2px; width: 20px; background: #dee2e6; margin: 4px auto; }
     
     .class-cell-container { padding: 0 !important; width: 150px; min-width: 140px; }
@@ -443,7 +444,7 @@
         border-left: 4px solid rgba(0,0,0,0.1);
     }
     .class-cell:hover { transform: translateY(-3px); cursor: pointer; }
-    .matiere-name { font-weight: 700; font-size: 0.85rem; color: #2c3e50; margin-bottom: 4px; line-height: 1.2; }
+    .matiere-name { font-weight: 700; font-size: 13.5px; color: #2c3e50; margin-bottom: 4px; line-height: 1.2; }
     
     .break-cell { border-radius: 12px; background-color: #f1f3f5; padding: 10px; height: 100%; border-radius: 12px; opacity: 0.6; }
     .empty-cell { height: 100%; min-height: 80px; }

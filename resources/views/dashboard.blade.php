@@ -410,14 +410,14 @@
 
     /* Table Improvements */
     .akkhor-table thead th {
-        font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px;
-        background-color: #f0f1f3; color: #111111; border: none !important;
+        font-weight: 700; text-transform: uppercase; font-size: 13px !important; letter-spacing: 0.5px;
+        background-color: #f0f1f3; color: #111111; border: none !important; padding: 14px 16px;
     }
-    .akkhor-table tbody td { vertical-align: middle; padding: 15px 20px; border-bottom: 1px solid #f1f3f5; }
+    .akkhor-table tbody td { vertical-align: middle; padding: 15px 20px; border-bottom: 1px solid #f1f3f5; font-size: 14px; }
 
     /* Modal Styling */
     .hover-table tr:hover { background-color: #fafbfc; }
-    .badge-akkhor { font-size: 0.8rem; }
+    .badge-akkhor { font-size: 13px; }
     .btn-fill-sm { padding: 8px 15px; }
 </style>
 

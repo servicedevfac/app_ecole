@@ -18,18 +18,24 @@ class UserController extends Controller
     public function index(Request $request)
     {
         Gate::authorize('utilisateurs.view');
-        $query = User::with('ecole');
+        $query = User::with(['ecole', 'roles']);
 
-        if (auth()->check() && !auth()->user()->hasRole('Super Admin')) {
+        if (auth()->check() && auth()->user()->hasRole('Super Admin')) {
+            // Pour le Super Admin : afficher uniquement les administrateurs / directeurs d'établissements
+            $query->whereNotNull('ecole_id')
+                ->whereHas('roles', function ($q) {
+                    $q->whereIn('name', ['admin', 'directeur', 'Directeur']);
+                });
+
+            if ($request->filled('ecole_id')) {
+                $query->where('ecole_id', $request->ecole_id);
+            }
+        } else {
             $query->where('ecole_id', auth()->user()->ecole_id);
         }
 
-        if ($request->has('ecole_id')) {
-            $query->where('ecole_id', $request->ecole_id);
-        }
-
-        $users = $query->latest()->paginate(10);
-        $ecoles = Ecole::get();
+        $users = $query->latest()->paginate(10)->withQueryString();
+        $ecoles = Ecole::orderBy('nom')->get();
         return view('admin.utilisateur.index', compact('users', 'ecoles'));
     }
 
