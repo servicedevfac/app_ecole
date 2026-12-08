@@ -13,7 +13,7 @@ class Frais_Scolaire extends Model
 
     public function anneeScolaire()
     {
-        return $this->belongsTo(Annee_Scolaire::class);
+        return $this->belongsTo(Annee_scolaire::class);
     }
     public function niveau()
     {
