@@ -281,45 +281,7 @@
             </div>
         </div>
 
-        <!-- Quick Summary Panel -->
-        <div class="col-xl-4 col-12 mb-4">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4">
-                        <div class="item-title"><h3 class="font-bold text-dark-medium mb-0">Réseau d'Enseignement</h3></div>
-                    </div>
-                    <div class="mt-4">
-                        <div class="summery-list p-4 bg-ash border-radius-10 mb-4 hover-lift">
-                            <div class="d-flex align-items-center">
-                                <div class="item-icon bg-light-blue text-blue-sky rounded-pill mr-3" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-user-tie"></i></div>
-                                <div>
-                                    <div class="text-muted small font-bold">ENSEIGNANTS ACTIFS</div>
-                                    <div class="h5 font-weight-900 text-dark-medium mb-0">{{ $teachers }}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="summery-list p-4 bg-ash border-radius-10 mb-4 hover-lift">
-                            <div class="d-flex align-items-center">
-                                <div class="item-icon bg-light-yellow text-orange-peel rounded-pill mr-3" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-chalkboard"></i></div>
-                                <div>
-                                    <div class="text-muted small font-bold">SALLES / CLASSES</div>
-                                    <div class="h5 font-weight-900 text-dark-medium mb-0">{{ $dashboardClasses }}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="summery-list p-4 bg-light-green border-radius-10 mb-4 hover-lift" style="border: 1px solid #c6f6d5;">
-                            <div class="d-flex align-items-center">
-                                <div class="item-icon bg-white text-dark-pastel-green shadow-sm rounded-pill mr-3" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-graduation-cap"></i></div>
-                                <div>
-                                    <div class="text-dark-pastel-green small font-bold">TOTAL ÉLÈVES</div>
-                                    <div class="h5 font-weight-900 text-dark-blue mb-0">{{ $students }}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+       
     </div>
 </div>
 
