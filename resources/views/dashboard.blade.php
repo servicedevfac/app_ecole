@@ -268,7 +268,7 @@
     <!-- Secondary Charts & Summary Panel -->
     <div class="row">
         <!-- Effectifs Bar Chart -->
-        <div class="col-xl-8 col-12 mb-4">
+        <div class="col-xl-12 col-12 mb-4">
             <div class="card border-none shadow-akkhor border-radius-10 h-100">
                 <div class="card-body py-4 px-5">
                     <div class="heading-layout1 mb-4">

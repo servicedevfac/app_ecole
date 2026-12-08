@@ -87,7 +87,7 @@
                         @enderror
                     </div>
                     <div class="form-group">
-                        <label>Password</label>
+                        <label>Mot de passe</label>
                         <div class="password-input-wrap">
                             <input type="password" id="login-password" placeholder="Enter password" class="form-control" name="password" required>
                             <button type="button" id="toggle-login-password" class="toggle-password-btn" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
@@ -111,7 +111,7 @@
                         </div>
                     @endif
                     <div class="form-group">
-                        <button type="submit" class="login-btn">Login</button>
+                        <button type="submit" class="login-btn">Se connecter</button>
                     </div>
                 </form>
             </div>
