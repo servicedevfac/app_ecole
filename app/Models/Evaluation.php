@@ -64,4 +64,9 @@ class Evaluation extends Model
     {
         return $this->periode->anneeScolaire->status === 'archived';
     }
+
+    public function periodeEstFermee(): bool
+    {
+        return $this->periode !== null && $this->periode->estFermee();
+    }
 }

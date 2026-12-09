@@ -2,14 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\AffectationsPedagogiques;
 use App\Models\Annee_scolaire;
 use App\Models\Classe;
-use Illuminate\Support\Facades\DB;
+use App\Models\Emploi_du_temps;
+use App\Models\Evaluation;
+use App\Models\Facture;
+use App\Models\Frais_Scolaire;
+use App\Models\Inscription;
+use App\Models\Payment;
+use App\Models\Periode;
+use App\Models\Presence;
 use App\Services\BulletinService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use ZipArchive;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use ZipArchive;
 
 class AnneeScolaireController extends Controller
 {
@@ -64,8 +73,218 @@ class AnneeScolaireController extends Controller
      */
     public function show(string $id)
     {
-        $annee = Annee_scolaire::findOrFail($id);
-        return view('admin.annee.show', compact('annee'));
+        Periode::fermerPeriodesExpirees();
+
+        $annee = Annee_scolaire::with([
+            'periodes' => fn ($q) => $q->orderBy('date_debut'),
+        ])->findOrFail($id);
+
+        // 1. Effectifs & Inscriptions
+        $inscriptions = Inscription::with([
+            'student:id,sexe',
+            'classe:id,nom,niveau_id',
+            'classe.niveau:id,nom',
+        ])->where('annee_scolaire_id', $annee->id)->get();
+
+        $totalInscriptions = $inscriptions->count();
+        $inscriptionsActivesCollection = $inscriptions->where('status', 'inscrite');
+        $inscriptionsActives = $inscriptionsActivesCollection->count();
+        $inscriptionsAutres = $totalInscriptions - $inscriptionsActives;
+
+        $uniqueStudents = $inscriptionsActivesCollection->pluck('student')->filter()->unique('id');
+        $totalEleves = $uniqueStudents->count();
+        $garcons = $uniqueStudents->where('sexe', 'M')->count();
+        $filles = $uniqueStudents->where('sexe', 'F')->count();
+
+        $repartitionClasses = $inscriptionsActivesCollection
+            ->filter(fn ($insc) => $insc->classe !== null)
+            ->groupBy('classe_id')
+            ->map(function ($group) use ($totalEleves) {
+                $classe = $group->first()->classe;
+                $students = $group->pluck('student')->filter()->unique('id');
+                $count = $students->count();
+
+                return [
+                    'id' => $classe->id,
+                    'nom' => $classe->nom,
+                    'niveau' => $classe->niveau->nom ?? '—',
+                    'total' => $count,
+                    'garcons' => $students->where('sexe', 'M')->count(),
+                    'filles' => $students->where('sexe', 'F')->count(),
+                    'pct' => $totalEleves > 0 ? round(($count / $totalEleves) * 100, 1) : 0,
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
+        $classesActivesCount = $repartitionClasses->count();
+
+        // 2. Finances de l'année
+        $factures = Facture::whereHas('inscription', function ($q) use ($annee) {
+            $q->where('annee_scolaire_id', $annee->id);
+        })->get();
+
+        $totalFactures = $factures->count();
+        $facturesSoldees = $factures->where('statut', 'soldé')->count();
+        $facturesNonSoldees = $totalFactures - $facturesSoldees;
+        $montantFacture = (float) $factures->sum('montant_total');
+        $montantReste = max(0, (float) $factures->sum('reste'));
+
+        $payments = Payment::whereHas('facture.inscription', function ($q) use ($annee) {
+            $q->where('annee_scolaire_id', $annee->id);
+        })->get();
+
+        $montantEncaisse = (float) $payments->sum('montant');
+        $nombrePaiements = $payments->count();
+        $tauxRecouvrement = $montantFacture > 0 ? round(($montantEncaisse / $montantFacture) * 100, 1) : 0;
+
+        $paiementsParMode = $payments
+            ->groupBy(fn ($p) => $p->mode_paiement ?: 'Non précisé')
+            ->map(fn ($group, $mode) => [
+                'mode' => $mode,
+                'count' => $group->count(),
+                'total' => (float) $group->sum('montant'),
+            ])
+            ->sortByDesc('total')
+            ->values();
+
+        $fraisConfiguresCount = Frais_Scolaire::where('annee_scolaire_id', $annee->id)->count();
+
+        // 3. Pédagogie, Évaluations & Résultats
+        $periodes = $annee->periodes;
+        $periodeIds = $periodes->pluck('id');
+
+        $evaluations = $periodeIds->isNotEmpty()
+            ? Evaluation::with(['notes:id,evaluation_id,note'])->whereIn('periode_id', $periodeIds)->get()
+            : collect();
+
+        $totalEvaluations = $evaluations->count();
+        $evaluationsValidees = $evaluations->where('statut', 'validee')->count();
+        $evaluationsBrouillon = $totalEvaluations - $evaluationsValidees;
+
+        $computeNotesSummary = function ($evalCollection) {
+            $scores20 = [];
+            $passed = 0;
+
+            foreach ($evalCollection as $eval) {
+                $noteMax = (float) ($eval->note_max ?: 20);
+                if ($noteMax <= 0) {
+                    $noteMax = 20;
+                }
+                foreach ($eval->notes as $n) {
+                    if ($n->note !== null && is_numeric($n->note)) {
+                        $normalized = ((float) $n->note / $noteMax) * 20;
+                        $scores20[] = $normalized;
+                        if ($normalized >= 10) {
+                            $passed++;
+                        }
+                    }
+                }
+            }
+
+            $count = count($scores20);
+
+            return [
+                'count' => $count,
+                'avg20' => $count > 0 ? round(array_sum($scores20) / $count, 2) : null,
+                'pass_rate' => $count > 0 ? round(($passed / $count) * 100, 1) : null,
+            ];
+        };
+
+        $globalNotesSummary = $computeNotesSummary($evaluations);
+        $totalNotes = $globalNotesSummary['count'];
+        $moyenneGenerale = $globalNotesSummary['avg20'];
+        $tauxReussite = $globalNotesSummary['pass_rate'];
+
+        $periodesStats = $periodes->map(function ($periode) use ($evaluations, $computeNotesSummary) {
+            $evals = $evaluations->where('periode_id', $periode->id);
+            $summary = $computeNotesSummary($evals);
+
+            return [
+                'id' => $periode->id,
+                'nom' => $periode->nom,
+                'type' => $periode->type ?? '—',
+                'date_debut' => $periode->date_debut,
+                'date_fin' => $periode->date_fin,
+                'status' => $periode->status ?? 'ouvert',
+                'eval_total' => $evals->count(),
+                'eval_validees' => $evals->where('statut', 'validee')->count(),
+                'notes_count' => $summary['count'],
+                'moyenne_20' => $summary['avg20'],
+                'taux_reussite' => $summary['pass_rate'],
+            ];
+        });
+
+        $affectations = AffectationsPedagogiques::where('annee_scolaire_id', $annee->id)
+            ->get(['id', 'enseignant_id', 'matiere_id']);
+        $affectationsCount = $affectations->count();
+        $enseignantsActifs = $affectations->pluck('enseignant_id')->filter()->unique()->count();
+        $matieresEnseignees = $affectations->pluck('matiere_id')->filter()->unique()->count();
+        $seancesEmploiDuTemps = Emploi_du_temps::where('annee_scolaire_id', $annee->id)->count();
+
+        // 4. Assiduité / Présences
+        $presencesQuery = Presence::query();
+        if ($annee->date_debut && $annee->date_fin) {
+            $presencesQuery->whereBetween('date', [$annee->date_debut, $annee->date_fin]);
+        } elseif ($annee->date_debut) {
+            $presencesQuery->whereDate('date', '>=', $annee->date_debut);
+        } elseif ($annee->date_fin) {
+            $presencesQuery->whereDate('date', '<=', $annee->date_fin);
+        } else {
+            $presencesQuery->whereRaw('1 = 0');
+        }
+
+        $presenceCounts = $presencesQuery
+            ->selectRaw('statut, COUNT(*) as total')
+            ->groupBy('statut')
+            ->pluck('total', 'statut');
+
+        $presents = (int) ($presenceCounts['present'] ?? 0);
+        $absents = (int) ($presenceCounts['absent'] ?? 0);
+        $retards = (int) ($presenceCounts['retard'] ?? 0);
+        $justifies = (int) ($presenceCounts['justifié'] ?? 0);
+        $totalPresences = (int) $presenceCounts->sum();
+        $tauxPresence = $totalPresences > 0 ? round(($presents / $totalPresences) * 100, 1) : null;
+
+        return view('admin.annee.show', compact(
+            'annee',
+            'totalInscriptions',
+            'inscriptionsActives',
+            'inscriptionsAutres',
+            'totalEleves',
+            'garcons',
+            'filles',
+            'classesActivesCount',
+            'repartitionClasses',
+            'totalFactures',
+            'facturesSoldees',
+            'facturesNonSoldees',
+            'montantFacture',
+            'montantEncaisse',
+            'montantReste',
+            'nombrePaiements',
+            'tauxRecouvrement',
+            'paiementsParMode',
+            'fraisConfiguresCount',
+            'periodes',
+            'periodesStats',
+            'totalEvaluations',
+            'evaluationsValidees',
+            'evaluationsBrouillon',
+            'totalNotes',
+            'moyenneGenerale',
+            'tauxReussite',
+            'enseignantsActifs',
+            'affectationsCount',
+            'matieresEnseignees',
+            'seancesEmploiDuTemps',
+            'totalPresences',
+            'presents',
+            'absents',
+            'retards',
+            'justifies',
+            'tauxPresence'
+        ));
     }
 
     /**

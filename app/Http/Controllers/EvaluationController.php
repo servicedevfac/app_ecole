@@ -20,6 +20,8 @@ class EvaluationController extends Controller
      */
     public function index(Request $request)
     {
+        Periode::fermerPeriodesExpirees();
+
         $user = auth()->user();
         $periodes = Periode::get();
 
@@ -78,6 +80,8 @@ class EvaluationController extends Controller
      */
     public function create()
     {
+        Periode::fermerPeriodesExpirees();
+
         $user = auth()->user();
         $periodes = Periode::where('status', 'ouvert')->get();
 
@@ -107,6 +111,17 @@ class EvaluationController extends Controller
                 return back()->with(
                     'error',
                     'Impossible de créer une évaluation dans une année archivée.'
+                );
+            }
+
+            if ($periode->estFermee()) {
+                if ($periode->status === 'ouvert') {
+                    $periode->update(['status' => 'fermé']);
+                }
+
+                return back()->withInput()->with(
+                    'error',
+                    'Impossible de créer une évaluation : cette période scolaire est fermée.'
                 );
             }
 
@@ -151,6 +166,8 @@ class EvaluationController extends Controller
 
     public function edit(Evaluation $evaluation)
     {
+        Periode::fermerPeriodesExpirees();
+
         $user = auth()->user();
         $periodes = Periode::where('status', 'ouvert')->get();
 
@@ -187,6 +204,14 @@ class EvaluationController extends Controller
             return back()->with('error', 'Modification impossible : cette année est archivée.');
         }
 
+        if ($evaluation->periodeEstFermee()) {
+            if ($evaluation->periode && $evaluation->periode->status === 'ouvert') {
+                $evaluation->periode->update(['status' => 'fermé']);
+            }
+
+            return back()->with('error', 'Modification impossible : cette période scolaire est fermée.');
+        }
+
         $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -198,6 +223,15 @@ class EvaluationController extends Controller
             'note_max' => 'required|integer|min:1',
             'statut' => 'required|in:brouillon,validee',
         ]);
+
+        $targetPeriode = Periode::find($request->periode_id);
+        if ($targetPeriode && $targetPeriode->estFermee()) {
+            if ($targetPeriode->status === 'ouvert') {
+                $targetPeriode->update(['status' => 'fermé']);
+            }
+
+            return back()->withInput()->with('error', 'Modification impossible : cette période scolaire est fermée.');
+        }
 
         $evaluation->update($request->all());
 
@@ -214,6 +248,14 @@ class EvaluationController extends Controller
 
         if ($evaluation->estArchivee()) {
             return back()->with('error', 'Suppression impossible : cette année est archivée.');
+        }
+
+        if ($evaluation->periodeEstFermee()) {
+            if ($evaluation->periode && $evaluation->periode->status === 'ouvert') {
+                $evaluation->periode->update(['status' => 'fermé']);
+            }
+
+            return back()->with('error', 'Suppression impossible : cette période scolaire est fermée.');
         }
 
         $evaluation->delete();

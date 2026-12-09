@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="{{ url('css/select2.min.css') }}">
     <link rel="stylesheet" href="{{ url('css/datepicker.min.css') }}">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url('style.css') }}">
+    <link rel="stylesheet" href="{{ url('style.css') }}?v={{ filemtime(public_path('style.css')) }}">
     <!-- Modernize js -->
     <script src="{{ url('js/modernizr-3.6.0.min.js') }}"></script>
 </head>
@@ -93,10 +93,16 @@
                                 <ul class="settings-list">
                                     <li><a href="{{ auth()->user()->hasRole('parent') ? route('parent.profile') : '#' }}"><i class="flaticon-user"></i>Mon Profil</a></li>
                                     
-                                    @if(auth()->check() && auth()->user()->hasRole('Super Admin'))
+                
                                         <li><a href="{{ route('admin.user.edit', Auth::user()?->id) }}"><i
                                                     class="flaticon-gear-loading"></i>Paramètres du compte</a></li>
-                                    @endif
+                            
+                                     @if(auth()->check() && !auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('enseignant') && !auth()->user()->hasRole('parent') && !auth()->user()->hasRole('Comptable'))
+                                      <li class="nav-item">
+                                        <a href="{{ route('admin.ecole.settings') }}" class="nav-link"><i
+                                                class="fas fa-school"></i><span>Paramètres de l'école</span></a>
+                                        </li>
+                                      @endif
 
                                     <form id="logout-form" method="POST" action="{{ route('logout') }}"
                                         style="display: none;">
@@ -307,12 +313,8 @@
                                         class="fas fa-users"></i><span>Utilisateurs</span></a>
                             </li>
                             <li class="nav-item">
-                                <a href="{{ route('admin.ecole.settings') }}" class="nav-link"><i
-                                        class="fas fa-school"></i><span>Paramètres de l'école</span></a>
-                            </li>
-                            <li class="nav-item">
                                 <a href="{{ route('parametres_scolaires') }}" class="nav-link"><i
-                                        class="fas fa-cogs"></i><span>Calendrier & Périodes</span></a>
+                                        class="fas fa-cogs"></i><span>Parametre scolaire</span></a>
                             </li>
                             @if(auth()->user()->hasRole('admin'))
                                 <li class="nav-item">

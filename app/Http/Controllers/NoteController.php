@@ -20,6 +20,15 @@ class NoteController extends Controller
             abort(403, 'Notes déjà validées');
         }
 
+        if ($evaluation->periodeEstFermee()) {
+            if ($evaluation->periode && $evaluation->periode->status === 'ouvert') {
+                $evaluation->periode->update(['status' => 'fermé']);
+            }
+
+            return redirect()->route('admin.evaluations.show', $evaluation->id)
+                ->with('error', 'Action impossible : cette période scolaire est fermée.');
+        }
+
         // Récupérer les élèves via les inscriptions valides pour la classe de l'évaluation
         $students = Student::whereHas('inscriptions', function($query) use ($evaluation) {
             $query->where('classe_id', $evaluation->classe_id)
@@ -40,6 +49,14 @@ class NoteController extends Controller
         Gate::authorize('notes.create');
         if ($evaluation->estArchivee()) {
             return back()->with('error', 'Modification impossible : cette année est archivée.');
+        }
+
+        if ($evaluation->periodeEstFermee()) {
+            if ($evaluation->periode && $evaluation->periode->status === 'ouvert') {
+                $evaluation->periode->update(['status' => 'fermé']);
+            }
+
+            return back()->with('error', 'Action impossible : cette période scolaire est fermée.');
         }
 
         if ($evaluation->statut === 'validee') {
@@ -82,6 +99,14 @@ class NoteController extends Controller
         Gate::authorize('notes.update');
         if ($evaluation->estArchivee()) {
             return back()->with('error', 'Validation impossible : cette année est archivée.');
+        }
+
+        if ($evaluation->periodeEstFermee()) {
+            if ($evaluation->periode && $evaluation->periode->status === 'ouvert') {
+                $evaluation->periode->update(['status' => 'fermé']);
+            }
+
+            return back()->with('error', 'Action impossible : cette période scolaire est fermée.');
         }
 
         if ($evaluation->statut === 'validee') {

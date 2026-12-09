@@ -11,6 +11,8 @@ class PeriodeController extends Controller
 {
     public function index()
     {
+        Periode::fermerPeriodesExpirees();
+
         $periodes = Periode::with('anneeScolaire')->paginate(10);
         return view('admin.periodes.index', compact('periodes'));
     }
@@ -32,9 +34,13 @@ class PeriodeController extends Controller
             'status' => 'required|in:ouvert,fermé',
         ]);
 
-        Periode::create($request->all());
+        $periode = Periode::create($request->all());
 
-        return redirect()->route('admin.periodes.index')->with('success', 'Période créée avec succès.');
+        $message = ($request->input('status') === 'ouvert' && $periode->status === 'fermé')
+            ? 'Période créée et automatiquement fermée car sa date de fin est atteinte ou dépassée.'
+            : 'Période créée avec succès.';
+
+        return redirect()->route('admin.periodes.index')->with('success', $message);
     }
 
     public function edit(Periode $periode)
@@ -56,7 +62,11 @@ class PeriodeController extends Controller
 
         $periode->update($request->all());
 
-        return redirect()->route('admin.periodes.index')->with('success', 'Période mise à jour avec succès.');
+        $message = ($request->input('status') === 'ouvert' && $periode->status === 'fermé')
+            ? 'Période mise à jour et automatiquement fermée car sa date de fin est atteinte ou dépassée.'
+            : 'Période mise à jour avec succès.';
+
+        return redirect()->route('admin.periodes.index')->with('success', $message);
     }
 
     public function destroy(Periode $periode)

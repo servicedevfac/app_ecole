@@ -40,21 +40,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="akkhor-stat-box green shadow-sm">
-                <div class="card-body p-4 bg-white border-radius-15">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="stat-icon bg-light-green text-dark-pastel-green">
-                            <i class="flaticon-books"></i>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-muted small text-uppercase font-weight-bold tracking-1">Cycles / Niveaux</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $cyclesCount }} / {{ $niveauxCount }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="akkhor-stat-box yellow shadow-sm">
                 <div class="card-body p-4 bg-white border-radius-15">
@@ -144,18 +130,7 @@
                                 <span class="font-bold small">ANNÉES</span>
                             </a>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-4">
-                            <a href="{{ route('admin.cycle.index') }}" class="akkhor-quick-link bg-light-green text-dark-pastel-green hover-lift shadow-sm">
-                                <i class="flaticon-books mb-2 text-24"></i>
-                                <span class="font-bold small">CYCLES</span>
-                            </a>
-                        </div>
-                        <div class="col-md-4 col-sm-6 mb-4">
-                            <a href="{{ route('admin.niveau.index') }}" class="akkhor-quick-link bg-light-yellow text-orange-peel hover-lift shadow-sm">
-                                <i class="flaticon-couple mb-2 text-24"></i>
-                                <span class="font-bold small">NIVEAUX</span>
-                            </a>
-                        </div>
+                      
                         <div class="col-md-4 col-sm-6 mb-4">
                             <a href="{{ route('admin.classe.index') }}" class="akkhor-quick-link bg-light-red text-orange-red hover-lift shadow-sm">
                                 <i class="flaticon-classmates mb-2 text-24"></i>

@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Ecole;
 use App\Models\Plan;
+use App\Models\User;
 use App\Services\SubscriptionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 class EcoleController extends Controller
 {
@@ -67,12 +71,18 @@ class EcoleController extends Controller
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'limite_etudiants' => 'nullable|integer',
             'is_active' => 'boolean',
+            'create_admin' => 'nullable|boolean',
+            'admin_name' => 'required_if:create_admin,1,true|nullable|string|max:255',
+            'admin_email' => 'required_if:create_admin,1,true|nullable|email|max:255|unique:users,email',
+            'admin_password' => 'required_if:create_admin,1,true|nullable|string|min:8|confirmed',
+            'admin_must_change_password' => 'nullable|boolean',
             'plan_id' => 'nullable|exists:plans,id',
             'cycle_facturation' => 'nullable|in:essai,mensuel,trimestriel,annuel',
             'mode_paiement' => 'nullable|string|max:50',
             'reference' => 'nullable|string|max:100',
         ]);
 
+        $logoPath = null;
         if ($request->hasFile('logo')) {
             $logoPath = $request->file('logo')->store('logos', 'public');
             $validated['logo'] = $logoPath;
@@ -80,23 +90,69 @@ class EcoleController extends Controller
 
         $validated['slug'] = Str::slug($request->nom);
 
-        $ecoleData = collect($validated)->except(['plan_id', 'cycle_facturation', 'mode_paiement', 'reference'])->toArray();
-        $ecole = Ecole::create($ecoleData);
+        $ecoleData = collect($validated)->except([
+            'create_admin',
+            'admin_name',
+            'admin_email',
+            'admin_password',
+            'admin_password_confirmation',
+            'admin_must_change_password',
+            'plan_id',
+            'cycle_facturation',
+            'mode_paiement',
+            'reference',
+        ])->toArray();
 
-        if (!empty($validated['plan_id'])) {
-            $plan = Plan::findOrFail($validated['plan_id']);
-            $cycle = $validated['cycle_facturation'] ?? 'essai';
-            $paymentData = $cycle === 'essai' ? null : [
-                'montant' => $plan->priceForCycle($cycle),
-                'date_paiement' => now()->toDateString(),
-                'mode_paiement' => $validated['mode_paiement'] ?? 'Virement',
-                'reference' => $validated['reference'] ?? null,
-            ];
-            $subscriptionService->subscribe($ecole, $plan, $cycle, $paymentData);
+        $adminUser = null;
+
+        try {
+            $ecole = DB::transaction(function () use ($request, $validated, $ecoleData, $subscriptionService, &$adminUser) {
+                $ecole = Ecole::create($ecoleData);
+
+                if ($request->boolean('create_admin')) {
+                    $adminRole = Role::firstOrCreate([
+                        'name' => 'admin',
+                        'guard_name' => 'web',
+                    ]);
+
+                    $adminUser = User::create([
+                        'name' => $validated['admin_name'],
+                        'email' => $validated['admin_email'],
+                        'password' => Hash::make($validated['admin_password']),
+                        'ecole_id' => $ecole->id,
+                        'must_change_password' => $request->boolean('admin_must_change_password'),
+                    ]);
+
+                    $adminUser->assignRole($adminRole);
+                }
+
+                if (!empty($validated['plan_id'])) {
+                    $plan = Plan::findOrFail($validated['plan_id']);
+                    $cycle = $validated['cycle_facturation'] ?? 'essai';
+                    $paymentData = $cycle === 'essai' ? null : [
+                        'montant' => $plan->priceForCycle($cycle),
+                        'date_paiement' => now()->toDateString(),
+                        'mode_paiement' => $validated['mode_paiement'] ?? 'Virement',
+                        'reference' => $validated['reference'] ?? null,
+                    ];
+                    $subscriptionService->subscribe($ecole, $plan, $cycle, $paymentData);
+                }
+
+                return $ecole;
+            });
+        } catch (\Throwable $e) {
+            if ($logoPath) {
+                Storage::disk('public')->delete($logoPath);
+            }
+            throw $e;
         }
 
+        $message = $adminUser
+            ? "Établissement « {$ecole->nom} » et compte administrateur ({$adminUser->email}) créés avec succès."
+            : "Établissement « {$ecole->nom} » créé avec succès.";
+
         return redirect()->route('admin.ecole.index')
-            ->with('success', 'Établissement créé avec succès.');
+            ->with('success', $message);
     }
 
     /**

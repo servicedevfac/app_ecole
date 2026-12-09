@@ -6342,3 +6342,66 @@ ul {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Form controls inside refactored .sa-table-card views (override Akkhor's border: none) */
+.sa-table-card .form-control,
+.sa-table-card .form-group .form-control {
+  height: 44px;
+  background-color: #ffffff;
+  border: 1.5px solid #94a3b8;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.sa-table-card .form-control::placeholder,
+.sa-table-card .form-group .form-control::placeholder {
+  color: #94a3b8;
+}
+
+.sa-table-card .form-control:hover,
+.sa-table-card .form-group .form-control:hover {
+  border-color: #64748b;
+}
+
+.sa-table-card .form-control:focus,
+.sa-table-card .form-group .form-control:focus {
+  background-color: #ffffff;
+  border: 1.5px solid #1e40af;
+  box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.16);
+  outline: none;
+}
+
+.sa-table-card textarea.form-control,
+.sa-table-card .form-group textarea.form-control {
+  height: auto;
+  min-height: 88px;
+}
+
+.sa-table-card .form-control.is-invalid,
+.sa-table-card .form-group .form-control.is-invalid {
+  border-color: #dc2626;
+}
+
+.sa-table-card .form-control[readonly],
+.sa-table-card .form-group .form-control[readonly] {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.sa-table-card .form-group .eco-password-input,
+.sa-table-card .form-group .usr-password-input {
+  padding-right: 46px;
+}
+
+.sa-table-card .form-group .frais-money-input {
+  padding-right: 72px;
+}
+
+.sa-table-card .form-group .bul-search-input {
+  padding-left: 36px;
+}
