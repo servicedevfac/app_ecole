@@ -42,14 +42,17 @@ class DatabaseSeeder extends Seeder
             // HoraireSeeder::class,
         ]);
 
-        // Créer un utilisateur administrateur de test
+        // Créer un utilisateur Super Administrateur de test (jamais rattaché à une école)
         $admin = \App\Models\User::firstOrCreate([
             'email' => 'admin@admin.com',
         ], [
             'name' => 'Admin Test',
             'password' => \Illuminate\Support\Facades\Hash::make('password'),
-            'ecole_id' => $ecole ? $ecole->id : null,
+            'ecole_id' => null,
         ]);
+        if ($admin->ecole_id !== null) {
+            $admin->update(['ecole_id' => null]);
+        }
         $admin->assignRole('Super Admin');
     }
 }

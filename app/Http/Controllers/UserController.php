@@ -86,21 +86,30 @@ class UserController extends Controller
 
         $selectedRoles = Role::whereIn('id', $roleIdsInput)->get();
         $isPlatformTarget = $selectedRoles->contains(fn ($r) => $this->isPlatformRole($r));
+        $hasSchoolTarget = $selectedRoles->contains(fn ($r) => !$this->isPlatformRole($r));
 
         $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role_ids' => ['required', 'array', 'min:1'],
+            'role_ids' => [
+                'required',
+                'array',
+                'min:1',
+                function (string $attribute, mixed $value, \Closure $fail) use ($isPlatformTarget, $hasSchoolTarget) {
+                    if ($isPlatformTarget && $hasSchoolTarget) {
+                        $fail("Un compte plateforme (Super Admin) ne peut pas être combiné avec un rôle d'établissement.");
+                    }
+                },
+            ],
             'role_ids.*' => ['integer', Rule::in($assignableRoleIds)],
             'direct_permissions' => ['nullable', 'array'],
             'direct_permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
         ];
 
-        if ($canSelectEcole) {
+        if ($canSelectEcole && !$isPlatformTarget) {
             $rules['ecole_id'] = [
-                'nullable',
-                Rule::requiredIf(fn () => !$isPlatformTarget),
+                'required',
                 'exists:ecoles,id',
             ];
         }
@@ -114,8 +123,10 @@ class UserController extends Controller
 
         $validated = $request->validate($rules);
 
-        if ($canSelectEcole) {
-            $ecoleId = $isPlatformTarget ? null : $request->ecole_id;
+        if ($isPlatformTarget) {
+            $ecoleId = null;
+        } elseif ($canSelectEcole) {
+            $ecoleId = $request->ecole_id;
         } else {
             // Sécurité : un utilisateur sans privilège plateforme ne peut jamais choisir d'établissement
             $ecoleId = $actor->ecole_id;
@@ -146,7 +157,7 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        $query = User::with(['ecole', 'roles', 'permissions']);
+        $query = User::with(['ecole', 'roles.permissions', 'permissions']);
         if (!auth()->user()->can('plateforme.bypass_tenant')) {
             $query->where('ecole_id', auth()->user()->ecole_id);
         }
@@ -213,21 +224,30 @@ class UserController extends Controller
 
         $selectedRoles = Role::whereIn('id', $roleIdsInput)->get();
         $isPlatformTarget = $selectedRoles->contains(fn ($r) => $this->isPlatformRole($r));
+        $hasSchoolTarget = $selectedRoles->contains(fn ($r) => !$this->isPlatformRole($r));
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role_ids' => ['required', 'array', 'min:1'],
+            'role_ids' => [
+                'required',
+                'array',
+                'min:1',
+                function (string $attribute, mixed $value, \Closure $fail) use ($isPlatformTarget, $hasSchoolTarget) {
+                    if ($isPlatformTarget && $hasSchoolTarget) {
+                        $fail("Un compte plateforme (Super Admin) ne peut pas être combiné avec un rôle d'établissement.");
+                    }
+                },
+            ],
             'role_ids.*' => ['integer', Rule::in($assignableRoleIds)],
             'direct_permissions' => ['nullable', 'array'],
             'direct_permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
         ];
 
-        if ($canSelectEcole) {
+        if ($canSelectEcole && !$isPlatformTarget) {
             $rules['ecole_id'] = [
-                'nullable',
-                Rule::requiredIf(fn () => !$isPlatformTarget),
+                'required',
                 'exists:ecoles,id',
             ];
         }
@@ -245,8 +265,10 @@ class UserController extends Controller
             'email' => $validated['email'],
         ];
 
-        if ($canSelectEcole) {
-            $data['ecole_id'] = $isPlatformTarget ? null : $request->ecole_id;
+        if ($isPlatformTarget) {
+            $data['ecole_id'] = null;
+        } elseif ($canSelectEcole) {
+            $data['ecole_id'] = $request->ecole_id;
         }
 
         if ($request->filled('password')) {

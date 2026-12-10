@@ -56,6 +56,13 @@ class AppServiceProvider extends ServiceProvider
         $formatTarget = fn ($model) => class_basename($model) . ' #' . $model->getKey() . ($model->name ? " ({$model->name})" : '');
 
         \Illuminate\Support\Facades\Event::listen(\Spatie\Permission\Events\RoleAttached::class, function ($event) use ($formatTarget) {
+            if ($event->model instanceof \App\Models\User && $event->model->ecole_id !== null) {
+                $event->model->unsetRelation('roles');
+                if ($event->model->hasPlatformRole()) {
+                    $event->model->forceFill(['ecole_id' => null])->saveQuietly();
+                }
+            }
+
             $roles = $this->resolveAuditNames($event->rolesOrIds, \App\Models\Role::class);
             \App\Models\AuditLog::record(
                 'role.attached',

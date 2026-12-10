@@ -56,6 +56,15 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $user) {
+            if ($user->exists && $user->ecole_id !== null && $user->hasPlatformRole()) {
+                $user->ecole_id = null;
+            }
+        });
+    }
+
     /**
      * L'école à laquelle cet utilisateur est rattaché (sans EcoleScope).
      */
@@ -78,6 +87,20 @@ class User extends Authenticatable
             $isProtectedPlatform = (bool) ($role->is_protected ?? false) && ($role->scope ?? null) === 'platform';
 
             return $isProtectedPlatform || $role->name === 'Super Admin';
+        });
+    }
+
+    /**
+     * Indique si l'utilisateur possède un rôle de portée plateforme (non rattachable à une école).
+     */
+    public function hasPlatformRole(): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->roles->contains(function ($role) {
+            return ($role->scope ?? null) === 'platform';
         });
     }
 

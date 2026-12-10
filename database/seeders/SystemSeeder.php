@@ -52,6 +52,9 @@ class SystemSeeder extends Seeder
             'password' => \Illuminate\Support\Facades\Hash::make('password'),
             'ecole_id' => null,
         ]);
+        if ($superAdmin->ecole_id !== null) {
+            $superAdmin->update(['ecole_id' => null]);
+        }
         $superAdmin->assignRole('Super Admin');
 
         // Administrateur d'école par défaut

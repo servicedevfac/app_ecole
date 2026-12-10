@@ -15,6 +15,7 @@ DB::transaction(function() {
         'name' => 'Admin User',
         'email' => 'palmer@example.com',
         'password' => Hash::make('password'),
+        'ecole_id' => null,
     ]);
     
     $user->assignRole('Super Admin');

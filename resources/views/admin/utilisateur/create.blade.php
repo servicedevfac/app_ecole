@@ -111,7 +111,7 @@
                                                 value="{{ $role->id }}"
                                                 class="role-checkbox"
                                                 data-scope="{{ $roleScope }}"
-                                                onchange="toggleEcoleField()"
+                                                onchange="toggleEcoleField(this)"
                                                 {{ in_array((string) $role->id, $oldRoleIds, true) ? 'checked' : '' }}>
                                             <span>{{ $role->name }}</span>
                                         </span>
@@ -145,6 +145,9 @@
                                 <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
                                     <i class="fas fa-info-circle mr-1"></i> Obligatoire pour tout compte rattaché à un établissement.
                                 </small>
+                                <div id="ecole_platform_notice" class="mt-2" style="display: none; font-size: 12.5px; color: #042954; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px;">
+                                    <i class="fas fa-shield-alt mr-1"></i> Compte plateforme : aucun établissement ne peut être associé.
+                                </div>
                             @else
                                 <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
                                     Établissement
@@ -233,29 +236,45 @@
 
     @push('scripts')
     <script>
-        function toggleEcoleField() {
-            const roleCheckboxes = document.querySelectorAll('.role-checkbox');
+        function toggleEcoleField(changedCheckbox) {
+            const roleCheckboxes = Array.from(document.querySelectorAll('.role-checkbox'));
+
+            if (changedCheckbox && changedCheckbox.checked) {
+                const changedScope = changedCheckbox.getAttribute('data-scope');
+                roleCheckboxes.forEach((cb) => {
+                    if (cb !== changedCheckbox && cb.getAttribute('data-scope') !== changedScope) {
+                        cb.checked = false;
+                    }
+                });
+            }
+
             const ecoleField = document.getElementById('ecole_field');
             const ecoleSelect = document.getElementById('ecole_id');
             const star = document.getElementById('ecole_required_star');
+            const notice = document.getElementById('ecole_platform_notice');
 
             if (!ecoleField || !ecoleSelect) return;
 
-            const hasPlatformRole = Array.from(roleCheckboxes).some(
+            const hasPlatformRole = roleCheckboxes.some(
                 (cb) => cb.checked && cb.getAttribute('data-scope') === 'platform'
             );
 
             if (hasPlatformRole) {
-                ecoleField.style.opacity = '0.4';
+                ecoleField.style.opacity = '0.5';
                 ecoleField.style.pointerEvents = 'none';
                 ecoleSelect.required = false;
                 ecoleSelect.value = '';
+                if (typeof $ !== 'undefined' && $('#ecole_id').length) {
+                    $('#ecole_id').val('').trigger('change');
+                }
                 if (star) star.style.display = 'none';
+                if (notice) notice.style.display = 'block';
             } else {
                 ecoleField.style.opacity = '1';
                 ecoleField.style.pointerEvents = 'auto';
                 ecoleSelect.required = true;
                 if (star) star.style.display = 'inline';
+                if (notice) notice.style.display = 'none';
             }
         }
 

@@ -201,7 +201,7 @@
                                                 value="{{ $role->id }}"
                                                 class="role-checkbox"
                                                 data-scope="{{ $roleScope }}"
-                                                onchange="toggleEcoleField()"
+                                                onchange="toggleEcoleField(this)"
                                                 {{ in_array((string) $role->id, $selectedRoleIds, true) ? 'checked' : '' }}
                                             >
                                             <span>{{ $role->name }}</span>
@@ -239,6 +239,9 @@
                                 <small class="usr-help-text">
                                     <i class="fas fa-info-circle mr-1"></i>Obligatoire pour tout compte rattaché à un établissement.
                                 </small>
+                                <div id="ecole_platform_notice" class="mt-2" style="display: none; font-size: 12.5px; color: #042954; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px;">
+                                    <i class="fas fa-shield-alt mr-1"></i> Compte plateforme : aucun établissement ne peut être associé.
+                                </div>
                                 @error('ecole_id')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
                                 @enderror
@@ -246,7 +249,7 @@
                                 <label>Établissement</label>
                                 <div class="usr-input" style="display: flex; align-items: center; gap: 10px; background-color: #f8fafc; color: #334155; font-weight: 600;">
                                     <i class="fas fa-lock" style="color: #64748b; font-size: 13px;"></i>
-                                    <span>{{ $user->ecole->nom ?? ($user->can('plateforme.bypass_tenant') ? 'Plateforme globale' : 'Non rattaché') }}</span>
+                                    <span>{{ $user->hasPlatformRole() ? 'Plateforme globale (aucune école)' : ($user->ecole->nom ?? 'Non rattaché') }}</span>
                                 </div>
                                 <small class="usr-help-text">
                                     <i class="fas fa-info-circle mr-1"></i>L'établissement ne peut pas être modifié.
@@ -595,15 +598,26 @@
 
     @push('scripts')
     <script>
-        function toggleEcoleField() {
-            var roleCheckboxes = document.querySelectorAll('.role-checkbox');
+        function toggleEcoleField(changedCheckbox) {
+            var roleCheckboxes = Array.from(document.querySelectorAll('.role-checkbox'));
+
+            if (changedCheckbox && changedCheckbox.checked) {
+                var changedScope = changedCheckbox.getAttribute('data-scope');
+                roleCheckboxes.forEach(function (cb) {
+                    if (cb !== changedCheckbox && cb.getAttribute('data-scope') !== changedScope) {
+                        cb.checked = false;
+                    }
+                });
+            }
+
             var ecoleField = document.getElementById('ecole_field');
             var ecoleSelect = document.getElementById('ecole_id');
             var star = document.getElementById('ecole_required_star');
+            var notice = document.getElementById('ecole_platform_notice');
 
             if (!ecoleField || !ecoleSelect) return;
 
-            var hasPlatformRole = Array.from(roleCheckboxes).some(function (cb) {
+            var hasPlatformRole = roleCheckboxes.some(function (cb) {
                 return cb.checked && cb.getAttribute('data-scope') === 'platform';
             });
 
@@ -611,11 +625,15 @@
                 if (ecoleSelect.value) {
                     ecoleSelect.dataset.lastEcole = ecoleSelect.value;
                 }
-                ecoleField.style.opacity = '0.45';
+                ecoleField.style.opacity = '0.5';
                 ecoleField.style.pointerEvents = 'none';
                 ecoleSelect.required = false;
                 ecoleSelect.value = '';
+                if (typeof $ !== 'undefined' && $('#ecole_id').length) {
+                    $('#ecole_id').val('').trigger('change');
+                }
                 if (star) star.style.display = 'none';
+                if (notice) notice.style.display = 'block';
             } else {
                 ecoleField.style.opacity = '1';
                 ecoleField.style.pointerEvents = 'auto';
@@ -624,6 +642,7 @@
                     ecoleSelect.value = ecoleSelect.dataset.lastEcole;
                 }
                 if (star) star.style.display = 'inline';
+                if (notice) notice.style.display = 'none';
             }
         }
 
@@ -653,9 +672,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('.role-checkbox').forEach(function (cb) {
-                cb.addEventListener('change', toggleEcoleField);
-            });
             toggleEcoleField();
         });
     </script>
