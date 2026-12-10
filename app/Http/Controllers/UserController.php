@@ -18,9 +18,10 @@ class UserController extends Controller
     public function index(Request $request)
     {
         Gate::authorize('utilisateurs.view');
+        $isSuperAdmin = auth()->check() && auth()->user()->hasRole('Super Admin');
         $query = User::with(['ecole', 'roles']);
 
-        if (auth()->check() && auth()->user()->hasRole('Super Admin')) {
+        if ($isSuperAdmin) {
             // Pour le Super Admin : afficher uniquement les administrateurs / directeurs d'établissements
             $query->whereNotNull('ecole_id')
                 ->whereHas('roles', function ($q) {
@@ -35,7 +36,7 @@ class UserController extends Controller
         }
 
         $users = $query->latest()->paginate(10)->withQueryString();
-        $ecoles = Ecole::orderBy('nom')->get();
+        $ecoles = $isSuperAdmin ? Ecole::orderBy('nom')->get() : collect();
         return view('admin.utilisateur.index', compact('users', 'ecoles'));
     }
 
@@ -45,17 +46,12 @@ class UserController extends Controller
     public function create()
     {
         Gate::authorize('utilisateurs.create');
-        if (auth()->user()->hasRole('Super Admin')) {
-            $roles = Role::all();
-        } else {
-            $roles = Role::where('name', '!=', 'Super Admin')->get();
-        }
-        if (auth()->user()->hasRole('Super Admin')) {
-            $ecoles = Ecole::all();
-        } else {
-            $ecoles = Ecole::where('id', auth()->user()->ecole_id)->get();
-        }
-        return view('admin.utilisateur.create', compact('roles', 'ecoles'));
+        $isSuperAdmin = auth()->check() && auth()->user()->hasRole('Super Admin');
+        $canSelectEcole = $isSuperAdmin;
+        $roles = $isSuperAdmin ? Role::all() : Role::where('name', '!=', 'Super Admin')->get();
+        $ecoles = $canSelectEcole ? Ecole::orderBy('nom')->get() : collect();
+
+        return view('admin.utilisateur.create', compact('roles', 'ecoles', 'canSelectEcole'));
     }
 
     /**
@@ -64,25 +60,39 @@ class UserController extends Controller
     public function store(Request $request)
     {
         Gate::authorize('utilisateurs.create');
-        $request->validate([
+        $isSuperAdmin = auth()->check() && auth()->user()->hasRole('Super Admin');
+
+        $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
-            'role_id' => 'required|exists:roles,id',
-            'ecole_id' => [
+            'role_id' => [
+                'required',
+                $isSuperAdmin
+                    ? Rule::exists('roles', 'id')
+                    : Rule::exists('roles', 'id')->whereNot('name', 'Super Admin'),
+            ],
+        ];
+
+        if ($isSuperAdmin) {
+            $rules['ecole_id'] = [
                 'nullable',
                 Rule::requiredIf(function () use ($request) {
                     $role = Role::find($request->role_id);
                     return $role && $role->name !== 'Super Admin';
                 }),
-                'exists:ecoles,id'
-            ],
-        ]);
+                'exists:ecoles,id',
+            ];
+        }
 
-        $ecoleId = $request->ecole_id;
+        $request->validate($rules);
 
-        // Sécurité : Si l'utilisateur n'est pas Super Admin, on force son ecole_id
-        if (auth()->check() && !auth()->user()->hasRole('Super Admin')) {
+        $role = Role::findOrFail($request->role_id);
+
+        if ($isSuperAdmin) {
+            $ecoleId = $role->name === 'Super Admin' ? null : $request->ecole_id;
+        } else {
+            // Sécurité : un non-Super Admin ne peut jamais choisir d'établissement
             $ecoleId = auth()->user()->ecole_id;
         }
 
@@ -93,7 +103,6 @@ class UserController extends Controller
             'ecole_id' => $ecoleId,
         ]);
 
-        $role = Role::findOrFail($request->role_id);
         $user->assignRole($role);
 
         return redirect()->route('admin.user.index')->with('success', 'Utilisateur créé avec succès.');
@@ -121,16 +130,19 @@ class UserController extends Controller
     public function edit(string $id)
     {
         Gate::authorize('utilisateurs.update');
-        $roles = Role::all();
-        $ecoles = Ecole::all();
+        $isSuperAdmin = auth()->check() && auth()->user()->hasRole('Super Admin');
 
-        $query = User::query();
-        if (auth()->check() && !auth()->user()->hasRole('Super Admin')) {
+        $query = User::with('ecole');
+        if (!$isSuperAdmin) {
             $query->where('ecole_id', auth()->user()->ecole_id);
         }
 
         $user = $query->findOrFail($id);
-        return view('admin.utilisateur.edit', compact('user', 'roles', 'ecoles'));
+        $canSelectEcole = $isSuperAdmin && (int) $user->id !== (int) auth()->id();
+        $roles = $isSuperAdmin ? Role::all() : Role::where('name', '!=', 'Super Admin')->get();
+        $ecoles = $canSelectEcole ? Ecole::orderBy('nom')->get() : collect();
+
+        return view('admin.utilisateur.edit', compact('user', 'roles', 'ecoles', 'canSelectEcole'));
     }
 
     /**
@@ -139,37 +151,57 @@ class UserController extends Controller
     public function update(Request $request, string $id)
     {
         Gate::authorize('utilisateurs.update');
+        $isSuperAdmin = auth()->check() && auth()->user()->hasRole('Super Admin');
+
         $query = User::query();
-        if (auth()->check() && !auth()->user()->hasRole('Super Admin')) {
+        if (!$isSuperAdmin) {
             $query->where('ecole_id', auth()->user()->ecole_id);
         }
 
         $user = $query->findOrFail($id);
+        $canSelectEcole = $isSuperAdmin && (int) $user->id !== (int) auth()->id();
 
-        $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required', 'exists:roles,id'],
-            'ecole_id' => [
+            'role_id' => [
+                'required',
+                $isSuperAdmin
+                    ? Rule::exists('roles', 'id')
+                    : Rule::exists('roles', 'id')->whereNot('name', 'Super Admin'),
+            ],
+        ];
+
+        if ($canSelectEcole) {
+            $rules['ecole_id'] = [
                 'nullable',
                 Rule::requiredIf(function () use ($request) {
                     $role = Role::find($request->role_id);
                     return $role && $role->name !== 'Super Admin';
                 }),
-                'exists:ecoles,id'
-            ],
-        ]);
+                'exists:ecoles,id',
+            ];
+        }
 
-        $data = $request->except(['password', 'password_confirmation', 'role_id']);
+        $request->validate($rules);
+
+        $role = Role::findOrFail($request->role_id);
+
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+        ];
+
+        if ($canSelectEcole) {
+            $data['ecole_id'] = $role->name === 'Super Admin' ? null : $request->ecole_id;
+        }
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
 
         $user->update($data);
-
-        $role = Role::findOrFail($request->role_id);
         $user->syncRoles([$role]);
 
         return redirect()->route('admin.user.index')->with('success', 'Utilisateur modifié avec succès.');

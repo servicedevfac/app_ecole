@@ -116,21 +116,34 @@
                         </div>
 
                         <div class="col-xl-6 col-lg-6 col-12 form-group" id="ecole_field">
-                            <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
-                                Établissement <span class="text-danger" id="ecole_required_star">*</span>
-                            </label>
-                            <select name="ecole_id" id="ecole_id" class="form-control select2"
-                                style="border-radius: 10px; border: 1px solid #edf2f7; padding: 10px 15px;">
-                                <option value="">— Choisir un établissement —</option>
-                                @foreach($ecoles as $ecole)
-                                    <option value="{{ $ecole->id }}" {{ old('ecole_id') == $ecole->id ? 'selected' : '' }}>
-                                        {{ $ecole->nom }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
-                                <i class="fas fa-info-circle mr-1"></i> Obligatoire pour tous les rôles sauf Super Admin.
-                            </small>
+                            @if($canSelectEcole ?? (auth()->check() && auth()->user()->hasRole('Super Admin')))
+                                <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    Établissement <span class="text-danger" id="ecole_required_star">*</span>
+                                </label>
+                                <select name="ecole_id" id="ecole_id" class="form-control select2"
+                                    style="border-radius: 10px; border: 1px solid #edf2f7; padding: 10px 15px;">
+                                    <option value="">— Choisir un établissement —</option>
+                                    @foreach($ecoles as $ecole)
+                                        <option value="{{ $ecole->id }}" {{ old('ecole_id') == $ecole->id ? 'selected' : '' }}>
+                                            {{ $ecole->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
+                                    <i class="fas fa-info-circle mr-1"></i> Obligatoire pour tous les rôles sauf Super Admin.
+                                </small>
+                            @else
+                                <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    Établissement
+                                </label>
+                                <div style="display: flex; align-items: center; gap: 10px; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0; background-color: #f8fafc; color: #1e293b; font-size: 14px; font-weight: 600;">
+                                    <i class="fas fa-lock" style="color: #64748b; font-size: 13px;"></i>
+                                    <span>{{ auth()->user()->ecole->nom ?? 'Votre établissement' }}</span>
+                                </div>
+                                <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
+                                    <i class="fas fa-info-circle mr-1"></i> Rattaché automatiquement à votre établissement.
+                                </small>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -184,11 +197,14 @@
     <script>
         function toggleEcoleField() {
             const roleSelect = document.getElementById('role_id');
-            const selectedOption = roleSelect.options[roleSelect.selectedIndex];
-            const roleName = selectedOption.getAttribute('data-name');
             const ecoleField = document.getElementById('ecole_field');
             const ecoleSelect = document.getElementById('ecole_id');
             const star = document.getElementById('ecole_required_star');
+
+            if (!roleSelect || !ecoleField || !ecoleSelect) return;
+
+            const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+            const roleName = selectedOption ? selectedOption.getAttribute('data-name') : '';
 
             if (roleName === 'Super Admin') {
                 ecoleField.style.opacity = '0.4';
@@ -220,7 +236,7 @@
             toggleEcoleField();
 
             // Initialize Select2 if available
-            if (typeof $.fn.select2 !== 'undefined') {
+            if (typeof $.fn.select2 !== 'undefined' && $('#ecole_id').length > 0) {
                 $('#ecole_id').select2({ placeholder: '— Choisir un établissement —', allowClear: true });
             }
         });

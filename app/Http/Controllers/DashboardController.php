@@ -19,6 +19,7 @@ use App\Models\Student;
 
 use App\Models\Facture;
 use App\Models\Payment;
+use App\Models\Periode;
 use App\Models\Presence;
 use App\Models\User;
 use Carbon\Carbon;
@@ -314,8 +315,12 @@ class DashboardController extends Controller
 
     public function parametres_scolaires()
     {
+        Periode::fermerPeriodesExpirees();
+
         // Counts for summary cards
         $anneesCount = Annee_scolaire::count();
+        $periodesCount = Periode::count();
+        $periodesOuvertesCount = Periode::where('status', 'ouvert')->count();
         $cyclesCount = Cycle::count();
         $niveauxCount = Niveau::count();
         $classesCount = Classe::count();
@@ -324,8 +329,8 @@ class DashboardController extends Controller
         $enseignantsCount = Enseignant::count();
         $usersCount = User::count();
 
-        // Active year
-        $anneeActive = Annee_scolaire::active();
+        // Active year (gère 'active' et 'actif')
+        $anneeActive = Annee_scolaire::whereIn('status', ['active', 'actif'])->first();
 
         // Data collections for tables
         $annees = Annee_scolaire::orderBy('date_debut', 'desc')->get();
@@ -336,6 +341,8 @@ class DashboardController extends Controller
 
         return view('paramete_Scolaire', compact(
             'anneesCount',
+            'periodesCount',
+            'periodesOuvertesCount',
             'cyclesCount',
             'niveauxCount',
             'classesCount',

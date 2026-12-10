@@ -1,41 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="utf-8">
-    <title>Emploi du temps</title>
+    <title>Emploi du temps — {{ $title }}</title>
     <style>
-        @page { margin: 1cm; }
+        @page { margin: 1.1cm; }
         body {
-            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-family: 'DejaVu Sans', 'Helvetica', 'Arial', sans-serif;
             font-size: 10px;
-            color: #333;
+            color: #1e293b;
+            margin: 0;
         }
         .header {
-            text-align: center;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #ffbc00;
-            padding-bottom: 10px;
+            background-color: #042954;
+            color: #ffffff;
+            padding: 14px 18px;
+            border-bottom: 4px solid #ffae01;
+            margin-bottom: 12px;
         }
         .header h1 {
             margin: 0;
-            color: #ffbc00;
-            font-size: 20px;
+            font-size: 17px;
+            letter-spacing: 0.6px;
+            color: #ffffff;
         }
-        .header h3 {
-            margin: 5px 0 0 0;
-            color: #555;
+        .header p {
+            margin: 4px 0 0 0;
+            font-size: 12px;
+            color: #ffae01;
+            font-weight: bold;
         }
-        .info {
-            margin-bottom: 15px;
+        .meta-bar {
             width: 100%;
+            margin-bottom: 12px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
         }
-        .info table {
-            border: none;
-            width: auto;
-        }
-        .info td {
-            border: none;
-            padding: 2px 20px 2px 0;
+        .meta-bar td {
+            padding: 6px 12px;
+            font-size: 9.5px;
+            color: #334155;
         }
         table.grid {
             width: 100%;
@@ -43,74 +47,78 @@
             table-layout: fixed;
         }
         table.grid th, table.grid td {
-            border: 1px solid #ccc;
+            border: 1px solid #cbd5e1;
             padding: 5px;
             text-align: center;
             vertical-align: middle;
         }
         table.grid th {
-            background-color: #f8f9fa;
+            background-color: #042954;
+            color: #ffffff;
             font-weight: bold;
             text-transform: uppercase;
             font-size: 9px;
+            padding: 7px 5px;
         }
         .time-col {
-            background-color: #f8f9fa;
+            background-color: #f1f5f9;
             font-weight: bold;
-            width: 80px;
+            width: 82px;
+            color: #042954;
         }
         .course-box {
-            padding: 4px;
-            border-radius: 3px;
-            background-color: #fff9e6;
-            border-left: 3px solid #ffbc00;
+            padding: 5px 6px;
+            background-color: #f8fafc;
+            border-left: 3px solid #042954;
             text-align: left;
         }
         .course-name {
             font-weight: bold;
-            font-size: 10px;
+            font-size: 9.5px;
+            color: #042954;
             margin-bottom: 2px;
         }
         .course-detail {
             font-size: 8px;
-            color: #666;
+            color: #475569;
+            line-height: 1.35;
         }
         .pause-box {
-            background-color: #eeeeee;
+            background-color: #fef3c7;
             font-style: italic;
-            color: #999;
+            color: #92400e;
+            font-size: 8.5px;
         }
         .footer {
             position: fixed;
             bottom: 0;
-            width: 100%;
+            left: 0;
+            right: 0;
             text-align: center;
             font-size: 8px;
-            color: #999;
-            border-top: 1px solid #eee;
+            color: #64748b;
+            border-top: 1px solid #cbd5e1;
             padding-top: 5px;
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>EMPLOI DU TEMPS</h1>
-        <h3>{{ $title }}</h3>
+        <h1>EMPLOI DU TEMPS HEBDOMADAIRE</h1>
+        <p>{{ $title }}</p>
     </div>
 
-    <div class="info">
-        <table>
-            <tr>
-                <td><strong>Année Scolaire:</strong> {{ $annee->annee ?? 'N/A' }}</td>
-                <td><strong>Date d'édition:</strong> {{ date('d/m/Y H:i') }}</td>
-            </tr>
-        </table>
-    </div>
+    <table class="meta-bar">
+        <tr>
+            <td><strong>Année scolaire :</strong> {{ $annee->annee ?? 'N/A' }}</td>
+            <td style="text-align: right;"><strong>Édité le :</strong> {{ date('d/m/Y à H:i') }}</td>
+        </tr>
+    </table>
 
     <table class="grid">
         <thead>
             <tr>
-                <th class="time-col">HORAIRE</th>
+                <th class="time-col">Horaire</th>
                 @foreach($jours as $jour)
                     <th>{{ ucfirst($jour->jours) }}</th>
                 @endforeach
@@ -131,20 +139,20 @@
                             @if(isset($grid[$horaire->id][$jour->id]))
                                 @php $s = $grid[$horaire->id][$jour->id]; @endphp
                                 <div class="course-box">
-                                    <div class="course-name">{{ $s->matiere->nom }}</div>
+                                    <div class="course-name">{{ $s->matiere->nom ?? '—' }}</div>
                                     <div class="course-detail">
                                         @if($type == 'classe')
-                                            Prof: {{ $s->enseignant->nom }}
+                                            Prof : {{ $s->enseignant->nom ?? '' }} {{ $s->enseignant->prenom ?? '' }}
                                         @else
-                                            Classe: {{ $s->classe->nom }}
+                                            Classe : {{ $s->classe->nom ?? '' }}
                                         @endif
                                         @if($s->salle)
-                                            <br>Salle: {{ $s->salle }}
+                                            <br>Salle : {{ $s->salle }}
                                         @endif
                                     </div>
                                 </div>
                             @elseif($horaire->type == 'pause')
-                                ---
+                                Pause
                             @endif
                         </td>
                     @endforeach
@@ -154,7 +162,7 @@
     </table>
 
     <div class="footer">
-        Document généré par le Système de Gestion Scolaire (SGS) - &copy; {{ date('Y') }}
+        Document généré automatiquement — LESKOOL &copy; {{ date('Y') }}
     </div>
 </body>
 </html>

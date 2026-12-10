@@ -19,7 +19,7 @@ class EmploiDuTempsController extends Controller
     public function downloadPDFByClasse($id)
     {
         $classe = Classe::findOrFail($id);
-        $annee = Annee_scolaire::active();
+        $annee = Annee_scolaire::whereIn('status', ['active', 'actif'])->first();
         $jours = Jour::all();
         $horaires = Horaire::orderBy('heure_debut')->get();
 
@@ -52,7 +52,7 @@ class EmploiDuTempsController extends Controller
     public function downloadPDFByTeacher($id)
     {
         $enseignant = Enseignant::findOrFail($id);
-        $annee = Annee_scolaire::active();
+        $annee = Annee_scolaire::whereIn('status', ['active', 'actif'])->first();
         $jours = Jour::all();
         $horaires = Horaire::orderBy('heure_debut')->get();
 
@@ -109,7 +109,7 @@ class EmploiDuTempsController extends Controller
             'classes' => Classe::all(),
             'matieres' => Matiere::all(),
             'enseignants' => Enseignant::all(),
-            'annees' => Annee_scolaire::where('status', 'actif')->get(),
+            'annees' => Annee_scolaire::whereIn('status', ['active', 'actif'])->get(),
             'horaires' => Horaire::all(),
             'jours' => Jour::all(),
             'selectedClasseId' => $classeId,
@@ -193,7 +193,7 @@ class EmploiDuTempsController extends Controller
             'classes' => Classe::all(),
             'matieres' => Matiere::all(),
             'enseignants' => Enseignant::all(),
-            'annees' => Annee_scolaire::where('status', 'actif')->get(),
+            'annees' => Annee_scolaire::whereIn('status', ['active', 'actif'])->get(),
             'horaires' => Horaire::all(),
             'jours' => Jour::all(),
         ]);

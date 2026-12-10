@@ -155,7 +155,7 @@
 
     <style>
         .edt-hero {
-            background: linear-gradient(135deg, #042954 0%, #1e40af 58%, #4f46e5 100%);
+            background: #042954;
             border-radius: 18px;
             padding: 24px 28px;
             position: relative;

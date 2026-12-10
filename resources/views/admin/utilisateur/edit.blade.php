@@ -207,23 +207,34 @@
                         </div>
 
                         <div class="col-md-6 form-group usr-field" id="ecole_field">
-                            <label for="ecole_id">
-                                Établissement <span class="text-danger" id="ecole_required_star">*</span>
-                            </label>
-                            <select name="ecole_id" id="ecole_id" class="form-control usr-input @error('ecole_id') is-invalid @enderror">
-                                <option value="">— Choisir un établissement —</option>
-                                @foreach($ecoles as $ecole)
-                                    <option value="{{ $ecole->id }}" {{ (string) old('ecole_id', $user->ecole_id) === (string) $ecole->id ? 'selected' : '' }}>
-                                        {{ $ecole->nom }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <small class="usr-help-text">
-                                <i class="fas fa-info-circle mr-1"></i>Obligatoire pour tous les rôles sauf Super Admin.
-                            </small>
-                            @error('ecole_id')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                            @enderror
+                            @if($canSelectEcole ?? (auth()->check() && auth()->user()->hasRole('Super Admin') && (int) $user->id !== (int) auth()->id()))
+                                <label for="ecole_id">
+                                    Établissement <span class="text-danger" id="ecole_required_star">*</span>
+                                </label>
+                                <select name="ecole_id" id="ecole_id" class="form-control usr-input @error('ecole_id') is-invalid @enderror">
+                                    <option value="">— Choisir un établissement —</option>
+                                    @foreach($ecoles as $ecole)
+                                        <option value="{{ $ecole->id }}" {{ (string) old('ecole_id', $user->ecole_id) === (string) $ecole->id ? 'selected' : '' }}>
+                                            {{ $ecole->nom }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="usr-help-text">
+                                    <i class="fas fa-info-circle mr-1"></i>Obligatoire pour tous les rôles sauf Super Admin.
+                                </small>
+                                @error('ecole_id')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            @else
+                                <label>Établissement</label>
+                                <div class="usr-input" style="display: flex; align-items: center; gap: 10px; background-color: #f8fafc; color: #334155; font-weight: 600;">
+                                    <i class="fas fa-lock" style="color: #64748b; font-size: 13px;"></i>
+                                    <span>{{ $user->ecole->nom ?? ($user->hasRole('Super Admin') ? 'Plateforme globale' : 'Non rattaché') }}</span>
+                                </div>
+                                <small class="usr-help-text">
+                                    <i class="fas fa-info-circle mr-1"></i>L'établissement ne peut pas être modifié.
+                                </small>
+                            @endif
                         </div>
                     </div>
                 </div>

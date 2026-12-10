@@ -14,15 +14,17 @@ class ParentController extends Controller
     {
         $query = Parents::query();
 
-        if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where('nom', 'LIKE', "%{$search}%")
-                ->orWhere('prenom', 'LIKE', "%{$search}%")
-                ->orWhere('email', 'LIKE', "%{$search}%")
-                ->orWhere('telephone', 'LIKE', "%{$search}%");
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'LIKE', "%{$search}%")
+                    ->orWhere('prenom', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%")
+                    ->orWhere('telephone', 'LIKE', "%{$search}%");
+            });
         }
 
-        $parents = $query->withCount('students')->paginate(10);
+        $parents = $query->withCount('students')->latest()->paginate(10);
 
         return view('admin.parents.index', compact('parents'));
     }
@@ -41,16 +43,17 @@ class ParentController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
+            'profession' => 'nullable|string|max:255',
             'email' => 'required|email|unique:parents,email|max:255',
             'telephone' => 'required|string|regex:/^[\+]?[0-9\-\(\)\s]+$/|max:20',
             'autre_telephone' => 'nullable|string|regex:/^[\+]?[0-9\-\(\)\s]+$/|max:20',
             'adresse' => 'required|string|max:500',
         ]);
 
-        Parents::create($request->all());
+        Parents::create($validated);
 
         return redirect()->route('admin.parent.index')
             ->with('success', 'Parent créé avec succès.');
@@ -61,7 +64,7 @@ class ParentController extends Controller
      */
     public function show(string $id)
     {
-        $parent = Parents::findOrFail($id);
+        $parent = Parents::with(['students.inscriptions.classe', 'user'])->findOrFail($id);
         return view('admin.parents.show', compact('parent'));
     }
 
@@ -79,9 +82,10 @@ class ParentController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
+            'profession' => 'nullable|string|max:255',
             'email' => 'required|email|unique:parents,email,'.$id.'|max:255',
             'telephone' => 'required|string|regex:/^[\+]?[0-9\-\(\)\s]+$/|max:20',
             'autre_telephone' => 'nullable|string|regex:/^[\+]?[0-9\-\(\)\s]+$/|max:20',
@@ -89,7 +93,7 @@ class ParentController extends Controller
         ]);
 
         $parent = Parents::findOrFail($id);
-        $parent->update($request->all());
+        $parent->update($validated);
 
         return redirect()->route('admin.parent.index')
             ->with('success', 'Parent mis à jour avec succès.');
