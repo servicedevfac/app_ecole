@@ -6,6 +6,7 @@ use App\Models\Classe;
 use App\Models\Matiere;
 use App\Models\Matiere_classe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AssignematiereController extends Controller
 {
@@ -14,6 +15,7 @@ class AssignematiereController extends Controller
      */
     public function index()
     {
+        Gate::authorize('matieres.view');
         $matieres = Matiere_classe::all();
         return view('admin.matiere.index', compact('matieres'));
     }
@@ -23,6 +25,7 @@ class AssignematiereController extends Controller
      */
     public function create()
     {
+        Gate::authorize('matieres.manage');
         $matieres = Matiere::all();
         $classes = Classe::all();
         return view('admin.matiere.assignematiere', compact('matieres', 'classes'));
@@ -33,6 +36,7 @@ class AssignematiereController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('matieres.manage');
         $request->validate([
             'matiere_id' => 'required',
             'classe_id' => 'required',
@@ -61,6 +65,7 @@ class AssignematiereController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('matieres.manage');
         $matieres = Matiere::all();
         $classe = Classe::all();
         $matiere_classe = Matiere_classe::find($id);
@@ -72,6 +77,7 @@ class AssignematiereController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        Gate::authorize('matieres.manage');
         $request->validate([
             'matiere_id' => 'required',
             'classe_id' => 'required',
@@ -92,6 +98,7 @@ class AssignematiereController extends Controller
      */
     public function destroy(string $id)
     {
+        Gate::authorize('matieres.manage');
         $matiere_classe = Matiere_classe::find($id);
         $matiere_classe->delete();
 

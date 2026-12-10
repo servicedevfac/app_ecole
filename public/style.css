@@ -6641,9 +6641,24 @@ ul {
   margin-right: 0 !important;
 }
 
+#wrapper.wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page-one {
+  flex: 1 0 auto;
+}
+
+.dashboard-content-one {
+  min-height: calc(100vh - 65px);
+}
+
 .leskool-footer {
-  margin-top: 28px;
-  padding-top: 18px !important;
+  margin-top: auto !important;
+  padding: 18px 0 20px !important;
+  flex-shrink: 0;
   border-top: 1px solid #e2e8f0;
   font-size: 13px;
   color: #64748b;

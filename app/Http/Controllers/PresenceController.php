@@ -10,12 +10,14 @@ use App\Models\Student;
 use App\Models\Annee_scolaire;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 
 class PresenceController extends Controller
 {
     public function index(Request $request)
     {
+        Gate::authorize('presences.view');
         $query = Presence::with(['student', 'classe', 'matiere', 'emploiDuTemps.horaire']);
 
         if ($request->date) {
@@ -36,6 +38,7 @@ class PresenceController extends Controller
 
     public function create(Request $request)
     {
+        Gate::authorize('presences.create');
         $classes = Classe::all();
         $date = $request->date ?? Carbon::today()->format('Y-m-d');
         $classe_id = $request->classe_id;
@@ -73,6 +76,7 @@ class PresenceController extends Controller
 
     public function store(Request $request)
     {
+        Gate::authorize('presences.create');
         $request->validate([
             'date' => 'required|date',
             'classe_id' => 'required|exists:classes,id',
@@ -103,11 +107,13 @@ class PresenceController extends Controller
 
     public function edit(Presence $presence)
     {
+        Gate::authorize('presences.update');
         return view('admin.presence.edit', compact('presence'));
     }
 
     public function update(Request $request, Presence $presence)
     {
+        Gate::authorize('presences.update');
         $request->validate([
             'statut' => 'required|in:present,absent,retard,justifié',
         ]);
@@ -121,6 +127,7 @@ class PresenceController extends Controller
 
     public function getLessonsByClasse(Request $request, $classe_id = null)
     {
+        Gate::authorize('presences.view');
         if (!$classe_id) {
             return response()->json([]);
         }

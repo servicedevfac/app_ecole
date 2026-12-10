@@ -6,11 +6,13 @@ use App\Models\Frais_Scolaire;
 use App\Models\Niveau;
 use App\Models\Annee_scolaire;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class FraisScolaireController extends Controller
 {
     public function index()
     {
+        Gate::authorize('frais_scolaires.view');
         $frais = Frais_Scolaire::with(['niveau', 'anneeScolaire'])->get();
         $niveaux = Niveau::all();
         $annees = Annee_scolaire::where('status', 'actif')->get();
@@ -19,6 +21,7 @@ class FraisScolaireController extends Controller
 
     public function create()
     {
+        Gate::authorize('frais_scolaires.create');
         $niveaux = Niveau::all();
         $annees = Annee_scolaire::where('status', 'actif')->get();
         return view('admin.frais_scolaires.create', compact('niveaux', 'annees'));
@@ -26,6 +29,7 @@ class FraisScolaireController extends Controller
 
     public function store(Request $request)
     {
+        Gate::authorize('frais_scolaires.create');
         $request->validate([
             'niveau_id' => 'required|exists:niveaux,id',
             'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
@@ -46,6 +50,7 @@ class FraisScolaireController extends Controller
 
     public function edit(Frais_Scolaire $frais_scolaire)
     {
+        Gate::authorize('frais_scolaires.update');
         $niveaux = Niveau::all();
         $annees = Annee_scolaire::all();
         return view('admin.frais_scolaires.edit', compact('frais_scolaire', 'niveaux', 'annees'));
@@ -53,6 +58,7 @@ class FraisScolaireController extends Controller
 
     public function update(Request $request, Frais_Scolaire $frais_scolaire)
     {
+        Gate::authorize('frais_scolaires.update');
         $request->validate([
             'niveau_id' => 'required|exists:niveaux,id',
             'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
@@ -73,6 +79,7 @@ class FraisScolaireController extends Controller
 
     public function destroy(Frais_Scolaire $frais_scolaire)
     {
+        Gate::authorize('frais_scolaires.delete');
         $frais_scolaire->delete();
 
         return redirect()->route('frais_scolaires.index')

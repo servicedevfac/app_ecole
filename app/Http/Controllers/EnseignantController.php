@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Enseignant;
-use Illuminate\Http\Request;
 use App\Models\User;
+use App\Support\RoleResolver;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -15,6 +17,7 @@ class EnseignantController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('enseignants.view');
         $query = Enseignant::withCount('affectations');
 
         if ($request->filled('search')) {
@@ -50,6 +53,7 @@ class EnseignantController extends Controller
      */
     public function create()
     {
+        Gate::authorize('enseignants.create');
         return view('admin.enseignant.create');
     }
 
@@ -58,6 +62,7 @@ class EnseignantController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('enseignants.create');
         $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-\']+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-\']+$/',
@@ -82,7 +87,7 @@ class EnseignantController extends Controller
                 'must_change_password' => true,
             ]);
 
-            $user->assignRole('enseignant');
+            $user->assignRole(RoleResolver::teacherRole(auth()->user()->ecole_id));
 
             // 2. Créer l'enseignant
             Enseignant::create([
@@ -110,6 +115,7 @@ class EnseignantController extends Controller
      */
     public function show(Enseignant $enseignant)
     {
+        Gate::authorize('enseignants.view');
         $enseignant->load(['user', 'affectations.matiere', 'affectations.classe', 'affectations.anneeScolaire']);
 
         $ownerIds = array_values(array_filter([$enseignant->id, $enseignant->user_id]));
@@ -128,6 +134,7 @@ class EnseignantController extends Controller
      */
     public function edit(Enseignant $enseignant)
     {
+        Gate::authorize('enseignants.update');
         return view('admin.enseignant.edit', compact('enseignant'));
     }
 
@@ -136,6 +143,7 @@ class EnseignantController extends Controller
      */
     public function update(Request $request, Enseignant $enseignant)
     {
+        Gate::authorize('enseignants.update');
         $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-\']+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-\']+$/',
@@ -171,6 +179,7 @@ class EnseignantController extends Controller
      */
     public function destroy(Enseignant $enseignant)
     {
+        Gate::authorize('enseignants.delete');
         $enseignant->delete();
 
         return redirect()->route('admin.enseignant.index')->with('success', 'Enseignant supprime avec succes');

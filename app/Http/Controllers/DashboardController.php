@@ -24,7 +24,7 @@ use App\Models\Presence;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
+use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
 {
@@ -33,9 +33,10 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        $authUser = auth()->user();
 
-        // 1. MONITORING DASHBOARD (SUPER ADMIN ONLY)
-        if (auth()->user()->hasRole('Super Admin')) {
+        // 1. MONITORING DASHBOARD (PLATEFORME)
+        if ($authUser->can('dashboard.plateforme.view')) {
             $totalSchools = Ecole::count();
             $activeSchoolsCount = Ecole::where('is_active', true)->count();
             $totalStudentsCount = Student::count();
@@ -85,8 +86,8 @@ class DashboardController extends Controller
             ));
         }
 
-        // COMPTABLE DASHBOARD
-        if (auth()->user()->hasRole('Comptable')) {
+        // 2. COMPTABLE DASHBOARD
+        if ($authUser->can('dashboard.comptabilite.view') && !$authUser->can('dashboard.ecole.view')) {
             $anneeActive = Annee_scolaire::active();
 
             // 1. Statistiques Globales
@@ -153,8 +154,8 @@ class DashboardController extends Controller
 
         }
 
-        // 2. TEACHER DASHBOARD
-        if (auth()->user()->hasRole('enseignant')) {
+        // 3. TEACHER DASHBOARD
+        if ($authUser->can('dashboard.enseignant.view') && !$authUser->can('dashboard.ecole.view')) {
             $enseignant = Enseignant::where('user_id', auth()->id())->first();
 
             if (!$enseignant) {
@@ -186,11 +187,13 @@ class DashboardController extends Controller
                 'anneeActive'
             ));
         }
-        if(auth()->user()->hasRole('parent')) {
+        if ($authUser->can('portail_parent.access') && !$authUser->can('dashboard.ecole.view')) {
             return redirect()->route('parent.dashboard');
         }
 
-        // 2. SCOLAR DASHBOARD (SCHOOL ADMINS & OTHERS)
+        Gate::authorize('dashboard.ecole.view');
+
+        // 4. SCOLAR DASHBOARD (DIRECTION & ADMINISTRATION ÉCOLE)
         // Core counts — utiliser count() au lieu de all() pour éviter OOM
         $studentsCount = Student::count();
         $maleStudents = Student::where('sexe', 'M')->count();
@@ -315,6 +318,7 @@ class DashboardController extends Controller
 
     public function parametres_scolaires()
     {
+        Gate::authorize('parametres_ecole.view');
         Periode::fermerPeriodesExpirees();
 
         // Counts for summary cards

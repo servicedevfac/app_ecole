@@ -17,6 +17,7 @@ use App\Services\BulletinService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
@@ -27,6 +28,7 @@ class AnneeScolaireController extends Controller
      */
     public function index()
     {
+        Gate::authorize('annees.view');
         $annees = Annee_scolaire::all();
         return view('admin.annee.index', compact('annees'));
     }
@@ -36,6 +38,7 @@ class AnneeScolaireController extends Controller
      */
     public function create()
     {
+        Gate::authorize('annees.create');
         return view('admin.annee.create');
     }
 
@@ -44,6 +47,7 @@ class AnneeScolaireController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('annees.create');
     
     $request->validate([
         'annee' => 'required|unique:annee_scolaires,annee',
@@ -73,6 +77,7 @@ class AnneeScolaireController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('annees.view');
         Periode::fermerPeriodesExpirees();
 
         $annee = Annee_scolaire::with([
@@ -292,6 +297,7 @@ class AnneeScolaireController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('annees.update');
         $annee = Annee_scolaire::findOrFail($id);
         return view('admin.annee.edit', compact('annee'));
     }
@@ -301,6 +307,7 @@ class AnneeScolaireController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        Gate::authorize('annees.update');
         $request->validate([
             'annee' => 'required|string|max:255',
             'date_debut' => 'required|date',
@@ -322,6 +329,7 @@ class AnneeScolaireController extends Controller
      */
     public function destroy(string $id)
     {
+        Gate::authorize('annees.delete');
         $annee = Annee_scolaire::findOrFail($id);
         $annee->delete();
 
@@ -330,6 +338,7 @@ class AnneeScolaireController extends Controller
     }
     public function activate($id)
 {
+    Gate::authorize('annees.manage');
     DB::transaction(function () use ($id) {
         Annee_scolaire::where('status', 'active')
             ->update(['status' => 'inactive']);
@@ -343,6 +352,7 @@ class AnneeScolaireController extends Controller
 
 public function cloturer($id)
 {
+    Gate::authorize('annees.manage');
     $annee = Annee_scolaire::findOrFail($id);
     
     if ($annee->status === 'archived') {
@@ -356,6 +366,7 @@ public function cloturer($id)
 
 public function exportZip($id, BulletinService $bulletinService)
 {
+    Gate::authorize('annees.export');
     $annee = Annee_scolaire::findOrFail($id);
     $classes = Classe::all();
     

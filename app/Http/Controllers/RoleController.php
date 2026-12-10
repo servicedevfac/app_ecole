@@ -2,120 +2,190 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
+use App\Support\PermissionRegistry;
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Liste des rôles de la plateforme uniquement.
      */
     public function index()
     {
-        Gate::authorize('utilisateurs.view');
-        $roles = Role::all();
+        Gate::authorize('roles.view');
+        $roles = Role::platform()
+            ->withCount(['users', 'permissions'])
+            ->orderBy('id')
+            ->get();
+
         return view('admin.role.index', compact('roles'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Formulaire de création d'un rôle plateforme.
      */
     public function create()
     {
-        Gate::authorize('utilisateurs.create');
+        Gate::authorize('roles.create');
         return view('admin.role.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Enregistre un nouveau rôle plateforme.
      */
     public function store(Request $request)
     {
-        Gate::authorize('utilisateurs.create');
-        $request->validate([
-            'name' => 'required',
+        Gate::authorize('roles.create');
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('roles', 'name')
+                    ->where('guard_name', 'web')
+                    ->whereNull('ecole_id'),
+            ],
         ]);
 
-        Role::create($request->all());
-        return redirect()->route('admin.role.index')->with('success', 'Role cree avec succes');
+        Role::create([
+            'name' => trim($validated['name']),
+            'guard_name' => 'web',
+            'scope' => 'platform',
+            'ecole_id' => null,
+            'is_protected' => false,
+        ]);
+
+        return redirect()->route('admin.role.index')->with('success', 'Rôle plateforme créé avec succès.');
     }
 
     /**
-     * Display the specified resource.
+     * Affiche un rôle plateforme.
      */
     public function show(string $id)
     {
-        Gate::authorize('utilisateurs.view');
-        $role = Role::findOrFail($id);
+        Gate::authorize('roles.view');
+        $role = Role::platform()
+            ->with(['permissions', 'users'])
+            ->withCount(['users', 'permissions'])
+            ->findOrFail($id);
+
         return view('admin.role.show', compact('role'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Formulaire d'édition d'un rôle plateforme.
      */
     public function edit(string $id)
     {
-        Gate::authorize('utilisateurs.update');
-        $role = Role::findOrFail($id);
-        if ($role->name === 'Super Admin') {
-            return redirect()->route('admin.role.index')->with('error', 'Le rôle Super Admin ne peut pas être modifié.');
+        Gate::authorize('roles.update');
+        $role = Role::platform()->findOrFail($id);
+        if ((bool) ($role->is_protected ?? false)) {
+            return redirect()->route('admin.role.index')->with('error', 'Ce rôle système protégé ne peut pas être modifié.');
         }
+
         return view('admin.role.edit', compact('role'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Met à jour un rôle plateforme.
      */
     public function update(Request $request, string $id)
     {
-        Gate::authorize('utilisateurs.update');
-        $role = Role::findOrFail($id);
-        if ($role->name === 'Super Admin') {
-            return redirect()->route('admin.role.index')->with('error', 'Le rôle Super Admin ne peut pas être modifié.');
+        Gate::authorize('roles.update');
+        $role = Role::platform()->findOrFail($id);
+        if ((bool) ($role->is_protected ?? false)) {
+            return redirect()->route('admin.role.index')->with('error', 'Ce rôle système protégé ne peut pas être modifié.');
         }
-        $request->validate([
-            'name' => 'required',
+
+        $validated = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('roles', 'name')
+                    ->where('guard_name', 'web')
+                    ->whereNull('ecole_id')
+                    ->ignore($role->id),
+            ],
         ]);
 
-        $role->update($request->all());
-        return redirect()->route('admin.role.index')->with('success', 'Role modifie avec succes');
+        $role->update([
+            'name' => trim($validated['name']),
+        ]);
+
+        return redirect()->route('admin.role.index')->with('success', 'Rôle plateforme modifié avec succès.');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Supprime un rôle plateforme inutilisé et non protégé.
      */
     public function destroy(string $id)
     {
-        Gate::authorize('utilisateurs.delete');
-        return redirect()->route('admin.role.index')->with('error', 'La suppression des rôles est désactivée.');
+        Gate::authorize('roles.delete');
+        $role = Role::platform()->withCount('users')->findOrFail($id);
+
+        if ((bool) ($role->is_protected ?? false)) {
+            return redirect()->route('admin.role.index')
+                ->with('error', 'Ce rôle système protégé ne peut pas être supprimé.');
+        }
+
+        if ($role->users_count > 0) {
+            return redirect()->route('admin.role.index')
+                ->with('error', "Impossible de supprimer ce rôle : {$role->users_count} utilisateur(s) y sont encore rattachés.");
+        }
+
+        $role->delete();
+
+        return redirect()->route('admin.role.index')->with('success', 'Rôle plateforme supprimé avec succès.');
     }
 
     /**
-     * Show permissions for a role.
+     * Formulaire d'attribution des permissions plateforme à un rôle plateforme.
      */
-    public function permissions(Role $role)
+    public function permissions(string $id)
     {
-        Gate::authorize('utilisateurs.update');
-        if ($role->name === 'Super Admin') {
-            return redirect()->route('admin.role.index')->with('error', 'Les permissions du rôle Super Admin ne peuvent pas être modifiées.');
+        Gate::authorize('roles.assign_permissions');
+        $role = Role::platform()->findOrFail($id);
+
+        if ((bool) ($role->is_protected ?? false)) {
+            return redirect()->route('admin.role.index')->with('error', 'Les permissions de ce rôle système protégé ne peuvent pas être modifiées.');
         }
-        $permissions = Permission::all();
-        $rolePermissions = $role->permissions->pluck('id')->toArray();
-        return view('admin.role.permissions', compact('role', 'permissions', 'rolePermissions'));
+
+        $permissionsByName = Permission::where('guard_name', 'web')
+            ->whereIn('name', PermissionRegistry::superAdminPermissionNames())
+            ->get()
+            ->keyBy('name');
+        $groupedCatalog = PermissionRegistry::groupedForPlatformUi();
+        $rolePermissionNames = $role->permissions->pluck('name')->toArray();
+
+        return view('admin.role.permissions', compact('role', 'permissionsByName', 'groupedCatalog', 'rolePermissionNames'));
     }
 
     /**
-     * Update permissions for a role.
+     * Enregistre uniquement des permissions plateforme sur un rôle plateforme.
      */
-    public function updatePermissions(Request $request, Role $role)
+    public function updatePermissions(Request $request, string $id)
     {
-        Gate::authorize('utilisateurs.update');
-        if ($role->name === 'Super Admin') {
-            return redirect()->route('admin.role.index')->with('error', 'Les permissions du rôle Super Admin ne peuvent pas être modifiées.');
+        Gate::authorize('roles.assign_permissions');
+        $role = Role::platform()->findOrFail($id);
+
+        if ((bool) ($role->is_protected ?? false)) {
+            return redirect()->route('admin.role.index')->with('error', 'Les permissions de ce rôle système protégé ne peuvent pas être modifiées.');
         }
-        $role->syncPermissions($request->permissions);
-        return redirect()->route('admin.role.index')->with('success', 'Permissions mises a jour avec succes');
+
+        $allowedNames = PermissionRegistry::superAdminPermissionNames();
+
+        $validated = $request->validate([
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', Rule::in($allowedNames)],
+        ]);
+
+        $role->syncPermissions($validated['permissions'] ?? []);
+
+        return redirect()->route('admin.role.index')->with('success', 'Permissions plateforme mises à jour avec succès.');
     }
 }

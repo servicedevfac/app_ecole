@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Parents;
 
 class ParentController extends Controller
@@ -12,6 +13,7 @@ class ParentController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('parents.view');
         $query = Parents::query();
 
         if ($request->filled('search')) {
@@ -34,7 +36,7 @@ class ParentController extends Controller
      */
     public function create()
     {
-        
+        Gate::authorize('parents.create');
         return view('admin.parents.create');
     }
 
@@ -43,6 +45,7 @@ class ParentController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('parents.create');
         $validated = $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
@@ -64,6 +67,7 @@ class ParentController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('parents.view');
         $parent = Parents::with(['students.inscriptions.classe', 'user'])->findOrFail($id);
         return view('admin.parents.show', compact('parent'));
     }
@@ -73,6 +77,7 @@ class ParentController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('parents.update');
         $parent = Parents::findOrFail($id);
         return view('admin.parents.edit', compact('parent'));
     }
@@ -82,6 +87,7 @@ class ParentController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        Gate::authorize('parents.update');
         $validated = $request->validate([
             'nom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
             'prenom' => 'required|string|max:255|regex:/^[a-zA-ZÀ-ÿ\s\-]+$/',
@@ -104,7 +110,7 @@ class ParentController extends Controller
      */
     public function destroy(string $id)
     {
-        //  
+        Gate::authorize('parents.delete');
         $parent = Parents::findOrFail($id);
         $parent->delete();
 

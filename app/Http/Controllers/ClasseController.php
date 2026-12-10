@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\Ecole;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 
@@ -20,6 +21,7 @@ class ClasseController extends Controller
      */
     public function index()
     {
+        Gate::authorize('classes.view');
         $allClasses = Classe::with(['niveau', 'inscriptions'])->paginate(10);
         $niveaux = Niveau::all();
         return view('admin.classe.index', compact('allClasses','niveaux'));
@@ -30,6 +32,7 @@ class ClasseController extends Controller
      */
     public function create()
     {
+        Gate::authorize('classes.create');
         $niveaux = Niveau::all();
         return view('admin.classe.create', compact('niveaux'));
     }
@@ -39,6 +42,7 @@ class ClasseController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('classes.create');
         $request->validate([
             'niveau_id' => 'required|exists:niveaux,id',
             'nom' => 'required|unique:classes,nom',
@@ -53,6 +57,7 @@ class ClasseController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('classes.view');
         $classe = Classe::with(['niveau'])->findOrFail($id);
         $etudiants = Inscription::where('classe_id', $id)
             ->where('status', 'inscrite')
@@ -130,6 +135,7 @@ class ClasseController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('classes.update');
         $classe = Classe::findOrFail($id);
         $niveaux = Niveau::all();
         return view('admin.classe.edit', compact('classe', 'niveaux'));
@@ -140,6 +146,7 @@ class ClasseController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        Gate::authorize('classes.update');
         $request->validate([
             'niveau_id' => 'required|exists:niveaux,id',
             'nom' => 'required|unique:classes,nom,' . $id,
@@ -155,6 +162,7 @@ class ClasseController extends Controller
      */
     public function destroy(string $id)
     {
+        Gate::authorize('classes.delete');
         $classe = Classe::withCount('inscriptions')->findOrFail($id);
         
         if ($classe->inscriptions_count > 0) {
@@ -171,6 +179,7 @@ class ClasseController extends Controller
      */
     public function exportStudentList(string $id)
     {
+        Gate::authorize('classes.export');
         $classe = Classe::with(['niveau'])->findOrFail($id);
         $etudiants = Inscription::where('classe_id', $id)
             ->where('status', 'inscrite')

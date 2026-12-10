@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ecole;
 use App\Models\EcolePayment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class EcolePaymentController extends Controller
 {
@@ -13,6 +14,7 @@ class EcolePaymentController extends Controller
      */
     public function index()
     {
+        Gate::authorize('ecole_payments.view');
         $payments = EcolePayment::with('ecole')->latest()->paginate(20);
         $totalRevenue = EcolePayment::sum('montant');
 
@@ -24,6 +26,7 @@ class EcolePaymentController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('ecole_payments.create');
         $validated = $request->validate([
             'ecole_id'      => 'required|exists:ecoles,id',
             'montant'       => 'required|numeric|min:0',
@@ -43,6 +46,7 @@ class EcolePaymentController extends Controller
      */
     public function show(EcolePayment $ecolePayment)
     {
+        Gate::authorize('ecole_payments.view');
         return view('admin.ecole_payments.show', compact('ecolePayment'));
     }
 
@@ -51,6 +55,7 @@ class EcolePaymentController extends Controller
      */
     public function destroy(EcolePayment $ecolePayment)
     {
+        Gate::authorize('ecole_payments.delete');
         $ecolePayment->delete();
         return redirect()->back()->with('success', 'Paiement supprimé.');
     }

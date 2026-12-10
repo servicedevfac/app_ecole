@@ -37,26 +37,10 @@
 <body>
     @php
         $authUser = auth()->user();
-        $isSuperAdmin = $authUser?->hasRole('Super Admin') ?? false;
-        $isEnseignant = $authUser?->hasRole('enseignant') ?? false;
-        $isParent = $authUser?->hasRole('parent') ?? false;
-        $isComptable = $authUser?->hasRole('Comptable') ?? false;
-        $isSchoolAdmin = $authUser?->hasRole('admin') ?? false;
-        $isSchoolStaffSection = $authUser && !$isSuperAdmin && !$isEnseignant && !$isParent && !$isComptable;
-
-        $roleLabelsMap = [
-            'Super Admin' => 'Super Administrateur',
-            'admin' => 'Administrateur',
-            'enseignant' => 'Enseignant',
-            'parent' => 'Parent / Tuteur',
-            'Comptable' => 'Comptable',
-            'staff' => 'Personnel',
-            'student' => 'Élève',
-        ];
-        $rawRoleName = ($authUser && method_exists($authUser, 'getRoleNames'))
-            ? $authUser->getRoleNames()->first()
-            : null;
-        $displayRole = $rawRoleName ? ($roleLabelsMap[$rawRoleName] ?? $rawRoleName) : 'Utilisateur';
+        $roleNamesDisplay = ($authUser && method_exists($authUser, 'getRoleNames'))
+            ? $authUser->getRoleNames()->implode(', ')
+            : '';
+        $displayRole = $roleNamesDisplay !== '' ? $roleNamesDisplay : 'Utilisateur';
 
         $nameWords = preg_split('/\s+/', trim((string) ($authUser?->name ?? 'U')));
         $userInitials = count($nameWords) >= 2
@@ -106,17 +90,17 @@
             <div class="header-main-menu collapse navbar-collapse justify-content-between" id="mobile-navbar">
                 {{-- Contexte Établissement / Plateforme --}}
                 <div class="d-none d-md-flex align-items-center" style="gap: 10px;">
-                    @if($isSuperAdmin)
+                    @can('plateforme.access')
                         <span class="leskool-context-pill leskool-context-pill--platform">
                             <i class="fas fa-shield-alt"></i>
-                            <span>Plateforme Super Admin</span>
+                            <span>Administration Plateforme</span>
                         </span>
                     @elseif($authUser?->ecole)
                         <span class="leskool-context-pill">
                             <i class="fas fa-school"></i>
                             <span>{{ $authUser->ecole->nom }}</span>
                         </span>
-                    @endif
+                    @endcan
                 </div>
 
                 {{-- Menu Utilisateur --}}
@@ -138,7 +122,7 @@
                             </div>
                             <div class="item-content">
                                 <ul class="settings-list">
-                                    @if($isParent)
+                                    @if($authUser && $authUser->can('portail_parent.access') && !$authUser->can('dashboard.ecole.view') && !$authUser->can('plateforme.access'))
                                         <li>
                                             <a href="{{ route('parent.profile') }}">
                                                 <i class="fas fa-user"></i>Mon Profil
@@ -165,7 +149,7 @@
                                         </li>
                                     @endif
 
-                                    @if($isSchoolStaffSection && $authUser->ecole_id)
+                                    @if($authUser && $authUser->can('parametres_ecole.update') && $authUser->ecole_id)
                                         <li>
                                             <a href="{{ route('admin.ecole.settings') }}">
                                                 <i class="fas fa-school"></i>Paramètres de l'école
@@ -207,87 +191,59 @@
 
                 <div class="sidebar-menu-content">
                     <ul class="nav nav-sidebar-menu sidebar-toggle-view">
-                        {{-- MENU SUPERADMIN --}}
-                        @role('Super Admin')
-                        @can('utilisateurs.view')
-                            <li class="nav-item leskool-sidebar-heading">Espace Superadmin</li>
-                            <li class="nav-item">
-                                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-chart-line"></i><span>Tableau de bord</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.ecole.index') }}" class="nav-link {{ request()->routeIs('admin.ecole.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-school"></i><span>Écoles</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-user-tie"></i><span>Comptes directeurs</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.role.index') }}" class="nav-link {{ request()->routeIs('admin.role.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-user-shield"></i><span>Rôles &amp; permissions</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.subscriptions.index') }}" class="nav-link {{ request()->routeIs('admin.subscriptions.*', 'admin.plans.*', 'admin.ecole_payments.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-file-invoice-dollar"></i><span>Abonnements</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.audit_logs.index') }}" class="nav-link {{ request()->routeIs('admin.audit_logs.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-clipboard-list"></i><span>Journal d'audits</span>
-                                </a>
-                            </li>
-                        @endcan
-                        @endrole
+                        {{-- MENU PLATEFORME --}}
+                        @if($authUser && $authUser->hasRole('Super Admin') )
+                        @canany(['dashboard.plateforme.view', 'ecoles.view', 'utilisateurs.view_all_schools', 'roles.view', 'abonnements.view', 'plans.view', 'ecole_payments.view', 'audit_logs.view'])
+                            <li class="nav-item leskool-sidebar-heading">Espace Plateforme</li>
+                            @can('dashboard.plateforme.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-chart-line"></i><span>Tableau de bord</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('ecoles.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.ecole.index') }}" class="nav-link {{ request()->routeIs('admin.ecole.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-school"></i><span>Écoles</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('utilisateurs.view_all_schools')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-user-tie"></i><span>Comptes directeurs</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            
+                            @can('roles.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.role.index') }}" class="nav-link {{ request()->routeIs('admin.role.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-user-shield"></i><span>Rôles plateforme</span>
+                                    </a>
+                                </li>
+                            @endcan
+                           
+                            @canany(['abonnements.view', 'plans.view', 'ecole_payments.view'])
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.subscriptions.index') }}" class="nav-link {{ request()->routeIs('admin.subscriptions.*', 'admin.plans.*', 'admin.ecole_payments.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-file-invoice-dollar"></i><span>Abonnements</span>
+                                    </a>
+                                </li>
+                            @endcanany
+                            @can('audit_logs.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.audit_logs.index') }}" class="nav-link {{ request()->routeIs('admin.audit_logs.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-clipboard-list"></i><span>Journal d'audits</span>
+                                    </a>
+                                </li>
+                            @endcan
+                        @endcanany
+                        @endif
 
-                        {{-- MENU ENSEIGNANT --}}
-                        @role('enseignant')
-                            <li class="nav-item leskool-sidebar-heading">Espace Enseignant</li>
-                            <li class="nav-item">
-                                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-home"></i><span>Tableau de bord</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.emploi_du_temps.index') }}" class="nav-link {{ request()->routeIs('admin.emploi_du_temps.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-calendar-week"></i><span>Mon Emploi du temps</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.presences.index') }}" class="nav-link {{ request()->routeIs('admin.presences.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-user-check"></i><span>Présences / Appel</span>
-                                </a>
-                            </li>
-                            <li class="nav-item sidebar-nav-item {{ $isTeacherMenuEvalOpen ? 'active' : '' }}">
-                                <a href="#" class="nav-link {{ $isTeacherMenuEvalOpen ? 'menu-active' : '' }}">
-                                    <i class="fas fa-clipboard-check"></i><span>Mes Évaluations</span>
-                                </a>
-                                <ul class="nav sub-group-menu {{ $isTeacherMenuEvalOpen ? 'sub-group-active' : '' }}">
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.evaluations.index') }}" class="nav-link {{ request()->routeIs('admin.evaluations.index', 'admin.evaluations.show', 'admin.evaluations.edit', 'admin.evaluations.notes.*') ? 'menu-active' : '' }}">
-                                            <i class="fas fa-angle-right"></i>Toutes les évaluations
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.evaluations.create') }}" class="nav-link {{ request()->routeIs('admin.evaluations.create') ? 'menu-active' : '' }}">
-                                            <i class="fas fa-angle-right"></i>Créer une évaluation
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.bulletins.index') }}" class="nav-link {{ request()->routeIs('admin.bulletins.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-award"></i><span>Bulletins &amp; Notes</span>
-                                </a>
-                            </li>
-                        @endrole
-
-                        {{-- MENU PARENT --}}
-                        @role('parent')
+                        {{-- MENU PORTAIL PARENT --}}
+                        @can('portail_parent.access')
                             <li class="nav-item leskool-sidebar-heading">Mon Espace Parent</li>
                             <li class="nav-item">
                                 <a href="{{ route('parent.dashboard') }}" class="nav-link {{ request()->routeIs('parent.dashboard') ? 'menu-active' : '' }}">
@@ -319,44 +275,19 @@
                                     <i class="fas fa-folder-open"></i><span>Documents</span>
                                 </a>
                             </li>
-                        @endrole
+                        @endcan
 
-                        {{-- MENU COMPTABLE --}}
-                        @role('Comptable')
-                            <li class="nav-item leskool-sidebar-heading">Espace Comptabilité</li>
-                            <li class="nav-item">
-                                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-chart-pie"></i><span>Tableau de bord</span>
-                                </a>
-                            </li>
-                            <li class="nav-item sidebar-nav-item {{ $isSchoolMenuComptabiliteOpen ? 'active' : '' }}">
-                                <a href="#" class="nav-link {{ $isSchoolMenuComptabiliteOpen ? 'menu-active' : '' }}">
-                                    <i class="fas fa-coins"></i><span>Comptabilité</span>
-                                </a>
-                                <ul class="nav sub-group-menu {{ $isSchoolMenuComptabiliteOpen ? 'sub-group-active' : '' }}">
-                                    <li class="nav-item">
-                                        <a href="{{ route('admin.factures.index') }}" class="nav-link {{ request()->routeIs('admin.factures.*') ? 'menu-active' : '' }}">
-                                            <i class="fas fa-angle-right"></i>Factures &amp; Paiements
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a href="{{ route('frais_scolaires.index') }}" class="nav-link {{ request()->routeIs('frais_scolaires.*') ? 'menu-active' : '' }}">
-                                            <i class="fas fa-angle-right"></i>Configuration Frais
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li>
-                        @endrole
-
-                        {{-- MENU SCOLAIRE (ADMIN ÉCOLE & STAFF) --}}
-                        @if($isSchoolStaffSection)
+                        {{-- MENU ÉTABLISSEMENT (PILOTÉ PAR PERMISSIONS) --}}
+                        @if($authUser && !$authUser->can('dashboard.plateforme.view') && $authUser->canAny(['dashboard.ecole.view', 'dashboard.comptabilite.view', 'dashboard.enseignant.view']))
                             <li class="nav-item leskool-sidebar-heading">Général</li>
                             <li class="nav-item">
                                 <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
                                     <i class="fas fa-home"></i><span>Tableau de bord</span>
                                 </a>
                             </li>
+                        @endif
 
+                        @canany(['etudiants.view', 'enseignants.view', 'parents.view'])
                             <li class="nav-item leskool-sidebar-heading">Vie scolaire</li>
                             @can('etudiants.view')
                                 <li class="nav-item">
@@ -365,78 +296,131 @@
                                     </a>
                                 </li>
                             @endcan
-                            @role('staff|admin')
+                            @can('enseignants.view')
                                 <li class="nav-item">
                                     <a href="{{ route('admin.enseignant.index') }}" class="nav-link {{ request()->routeIs('admin.enseignant.*', 'admin.affectation.*') ? 'menu-active' : '' }}">
                                         <i class="fas fa-chalkboard-teacher"></i><span>Enseignants</span>
                                     </a>
                                 </li>
+                            @endcan
+                            @can('parents.view')
                                 <li class="nav-item">
                                     <a href="{{ route('admin.parent.index') }}" class="nav-link {{ request()->routeIs('admin.parent.*') ? 'menu-active' : '' }}">
                                         <i class="fas fa-user-friends"></i><span>Gestion des parents</span>
                                     </a>
                                 </li>
-                            @endrole
+                            @endcan
+                        @endcanany
 
+                        @canany(['emplois_du_temps.view', 'presences.view', 'evaluations.view', 'evaluations.create', 'bulletins.view'])
                             <li class="nav-item leskool-sidebar-heading">Pédagogie</li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.emploi_du_temps.index') }}" class="nav-link {{ request()->routeIs('admin.emploi_du_temps.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-calendar-week"></i><span>Emploi du temps</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.presences.index') }}" class="nav-link {{ request()->routeIs('admin.presences.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-user-check"></i><span>Présences / Appel</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.evaluations.index') }}" class="nav-link {{ request()->routeIs('admin.evaluations.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-clipboard-check"></i><span>Évaluations</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.bulletins.index') }}" class="nav-link {{ request()->routeIs('admin.bulletins.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-award"></i><span>Bulletins</span>
-                                </a>
-                            </li>
-
-                            <li class="nav-item leskool-sidebar-heading">Finances &amp; Administration</li>
-                            @can('paiements.view')
-                                <li class="nav-item sidebar-nav-item {{ $isSchoolMenuComptabiliteOpen ? 'active' : '' }}">
-                                    <a href="#" class="nav-link {{ $isSchoolMenuComptabiliteOpen ? 'menu-active' : '' }}">
-                                        <i class="fas fa-coins"></i><span>Comptabilité</span>
+                            @can('emplois_du_temps.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.emploi_du_temps.index') }}" class="nav-link {{ request()->routeIs('admin.emploi_du_temps.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-calendar-week"></i><span>Emploi du temps</span>
                                     </a>
-                                    <ul class="nav sub-group-menu {{ $isSchoolMenuComptabiliteOpen ? 'sub-group-active' : '' }}">
+                                </li>
+                            @endcan
+                            @can('presences.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.presences.index') }}" class="nav-link {{ request()->routeIs('admin.presences.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-user-check"></i><span>Présences / Appel</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            @canany(['evaluations.view', 'evaluations.create'])
+                                @can('evaluations.create')
+                                    <li class="nav-item sidebar-nav-item {{ $isTeacherMenuEvalOpen ? 'active' : '' }}">
+                                        <a href="#" class="nav-link {{ $isTeacherMenuEvalOpen ? 'menu-active' : '' }}">
+                                            <i class="fas fa-clipboard-check"></i><span>Évaluations</span>
+                                        </a>
+                                        <ul class="nav sub-group-menu {{ $isTeacherMenuEvalOpen ? 'sub-group-active' : '' }}">
+                                            @can('evaluations.view')
+                                                <li class="nav-item">
+                                                    <a href="{{ route('admin.evaluations.index') }}" class="nav-link {{ request()->routeIs('admin.evaluations.index', 'admin.evaluations.show', 'admin.evaluations.edit', 'admin.evaluations.notes.*') ? 'menu-active' : '' }}">
+                                                        <i class="fas fa-angle-right"></i>Toutes les évaluations
+                                                    </a>
+                                                </li>
+                                            @endcan
+                                            <li class="nav-item">
+                                                <a href="{{ route('admin.evaluations.create') }}" class="nav-link {{ request()->routeIs('admin.evaluations.create') ? 'menu-active' : '' }}">
+                                                    <i class="fas fa-angle-right"></i>Créer une évaluation
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                @else
+                                    <li class="nav-item">
+                                        <a href="{{ route('admin.evaluations.index') }}" class="nav-link {{ request()->routeIs('admin.evaluations.*') ? 'menu-active' : '' }}">
+                                            <i class="fas fa-clipboard-check"></i><span>Évaluations</span>
+                                        </a>
+                                    </li>
+                                @endcan
+                            @endcanany
+                            @can('bulletins.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.bulletins.index') }}" class="nav-link {{ request()->routeIs('admin.bulletins.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-award"></i><span>Bulletins</span>
+                                    </a>
+                                </li>
+                            @endcan
+                        @endcanany
+
+                        @canany(['factures.view', 'frais_scolaires.view'])
+                            <li class="nav-item leskool-sidebar-heading">Finances &amp; Comptabilité</li>
+                            <li class="nav-item sidebar-nav-item {{ $isSchoolMenuComptabiliteOpen ? 'active' : '' }}">
+                                <a href="#" class="nav-link {{ $isSchoolMenuComptabiliteOpen ? 'menu-active' : '' }}">
+                                    <i class="fas fa-coins"></i><span>Comptabilité</span>
+                                </a>
+                                <ul class="nav sub-group-menu {{ $isSchoolMenuComptabiliteOpen ? 'sub-group-active' : '' }}">
+                                    @can('factures.view')
                                         <li class="nav-item">
                                             <a href="{{ route('admin.factures.index') }}" class="nav-link {{ request()->routeIs('admin.factures.*') ? 'menu-active' : '' }}">
                                                 <i class="fas fa-angle-right"></i>Factures &amp; Paiements
                                             </a>
                                         </li>
+                                    @endcan
+                                    @can('frais_scolaires.view')
                                         <li class="nav-item">
                                             <a href="{{ route('frais_scolaires.index') }}" class="nav-link {{ request()->routeIs('frais_scolaires.*') ? 'menu-active' : '' }}">
                                                 <i class="fas fa-angle-right"></i>Configuration Frais
                                             </a>
                                         </li>
-                                    </ul>
+                                    @endcan
+                                </ul>
+                            </li>
+                        @endcanany
+
+                        @if($authUser && (($authUser->can('utilisateurs.view') && !$authUser->can('utilisateurs.view_all_schools')) || $authUser->canAny(['school_roles.view', 'parametres_ecole.view', 'mon_abonnement.view'])))
+                            <li class="nav-item leskool-sidebar-heading">Administration</li>
+                            @if($authUser->can('utilisateurs.view') && !$authUser->can('utilisateurs.view_all_schools'))
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-users"></i><span>Utilisateurs</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @can('school_roles.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('school.role.index') }}" class="nav-link {{ request()->routeIs('school.role.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-user-shield"></i><span>Rôles &amp; permissions</span>
+                                    </a>
                                 </li>
                             @endcan
-                            <li class="nav-item">
-                                <a href="{{ route('admin.user.index') }}" class="nav-link {{ request()->routeIs('admin.user.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-users"></i><span>Utilisateurs</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('parametres_scolaires') }}" class="nav-link {{ request()->routeIs('parametres_scolaires', 'admin.annee.*', 'admin.periodes.*', 'admin.classe.*', 'admin.matiere.*') ? 'menu-active' : '' }}">
-                                    <i class="fas fa-cogs"></i><span>Paramètres scolaires</span>
-                                </a>
-                            </li>
-                            @if($isSchoolAdmin)
+                            @can('parametres_ecole.view')
+                                <li class="nav-item">
+                                    <a href="{{ route('parametres_scolaires') }}" class="nav-link {{ request()->routeIs('parametres_scolaires', 'admin.annee.*', 'admin.periodes.*', 'admin.classe.*', 'admin.matiere.*') ? 'menu-active' : '' }}">
+                                        <i class="fas fa-cogs"></i><span>Paramètres scolaires</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            @can('mon_abonnement.view')
                                 <li class="nav-item">
                                     <a href="{{ route('school.subscription.index') }}" class="nav-link {{ request()->routeIs('school.subscription.*') ? 'menu-active' : '' }}">
                                         <i class="fas fa-file-invoice-dollar"></i><span>Mon abonnement</span>
                                     </a>
                                 </li>
-                            @endif
+                            @endcan
                         @endif
                     </ul>
                 </div>
@@ -444,23 +428,23 @@
             <!-- Sidebar Area End Here -->
 
             <div class="dashboard-content-one">
-                @if($authUser && !$isSuperAdmin && $authUser->ecole?->activeSubscription)
+                @if($authUser && !$authUser->can('plateforme.bypass_tenant') && $authUser->ecole?->activeSubscription)
                     @php $activeSub = $authUser->ecole->activeSubscription; @endphp
                     @if($activeSub->isInGracePeriod())
                         <div class="alert alert-warning mt-3 mb-2" style="border-radius: 10px; border-left: 4px solid #d97706;">
                             <strong><i class="fas fa-exclamation-triangle mr-1"></i> Période de grâce en cours :</strong>
                             Votre abonnement a expiré le {{ $activeSub->ends_at->format('d/m/Y') }}. Il vous reste <strong>{{ $activeSub->graceDaysRemaining() }} jour(s)</strong> avant le blocage automatique de l'accès.
-                            @if($isSchoolAdmin)
+                            @can('mon_abonnement.view')
                                 <a href="{{ route('school.subscription.index') }}" class="ml-2 font-weight-bold text-dark">Voir mon abonnement &rarr;</a>
-                            @endif
+                            @endcan
                         </div>
                     @elseif($activeSub->isExpiringWarning(7))
                         <div class="alert alert-info mt-3 mb-2" style="border-radius: 10px; border-left: 4px solid #2563eb;">
                             <strong><i class="fas fa-clock mr-1"></i> Rappel d'abonnement :</strong>
                             Votre abonnement arrive à échéance dans <strong>{{ $activeSub->daysRemaining() }} jour(s)</strong> (le {{ $activeSub->ends_at->format('d/m/Y') }}).
-                            @if($isSchoolAdmin)
+                            @can('mon_abonnement.view')
                                 <a href="{{ route('school.subscription.index') }}" class="ml-2 font-weight-bold">Voir les détails &rarr;</a>
-                            @endif
+                            @endcan
                         </div>
                     @endif
                 @endif
@@ -571,6 +555,12 @@
     <!-- Custom Js -->
     <script src="{{ url('js/main.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        window.__AUTH_PERMISSIONS__ = @json($authPermissions ?? []);
+        window.can = function (permission) {
+            return Array.isArray(window.__AUTH_PERMISSIONS__) && window.__AUTH_PERMISSIONS__.includes(permission);
+        };
+    </script>
     @stack('scripts')
 </body>
 

@@ -28,8 +28,10 @@ class AuthenticatedSessionController extends Controller
 
         $user = auth()->user();
 
-        // Bloquer la connexion si l'établissement de l'utilisateur est désactivé (sauf Super Admin)
-        if (!$user->hasRole('Super Admin') && $user->ecole && !$user->ecole->is_active) {
+        $canBypassTenant = $user->can('plateforme.bypass_tenant');
+
+        // Bloquer la connexion si l'établissement de l'utilisateur est désactivé
+        if (!$canBypassTenant && $user->ecole && !$user->ecole->is_active) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -40,10 +42,10 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Vérifier l'expiration de l'abonnement (après les 10 jours de grâce)
-        if (!$user->hasRole('Super Admin') && $user->ecole) {
+        if (!$canBypassTenant && $user->ecole) {
             $subscription = $user->ecole->activeSubscription;
             if ($subscription && $subscription->isBlocked()) {
-                if ($user->hasRole('admin')) {
+                if ($user->can('mon_abonnement.view')) {
                     $request->session()->regenerate();
                     return redirect()->route('school.subscription.index')->with(
                         'error',
@@ -63,7 +65,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($user->hasRole('parent')) {
+        if ($user->can('portail_parent.access') && !$user->can('dashboard.ecole.view') && !$user->can('dashboard.plateforme.view')) {
             return redirect()->route('parent.dashboard');
         }
 

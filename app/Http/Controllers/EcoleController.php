@@ -6,12 +6,13 @@ use App\Models\Ecole;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\SubscriptionService;
+use App\Support\RoleResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 class EcoleController extends Controller
 {
@@ -20,6 +21,7 @@ class EcoleController extends Controller
      */
     public function settings()
     {
+        Gate::authorize('parametres_ecole.view');
         $ecole = Ecole::findOrFail(auth()->user()->ecole_id);
         return view('admin.ecole.settings', compact('ecole'));
     }
@@ -29,7 +31,8 @@ class EcoleController extends Controller
      */
     public function index()
     {
-        // Global aggregates for monitoring (Super Admin only)
+        Gate::authorize('ecoles.view');
+        // Global aggregates for monitoring (Plateforme)
         $totalSchools = Ecole::count();
         $activeSchoolsCount = Ecole::where('is_active', true)->count();
         $totalStudentsCount = \App\Models\Student::count();
@@ -53,6 +56,7 @@ class EcoleController extends Controller
      */
     public function create()
     {
+        Gate::authorize('ecoles.create');
         $plans = Plan::where('is_active', true)->orderBy('ordre')->get();
         return view('admin.ecole.create', compact('plans'));
     }
@@ -62,6 +66,7 @@ class EcoleController extends Controller
      */
     public function store(Request $request, SubscriptionService $subscriptionService)
     {
+        Gate::authorize('ecoles.create');
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'nom_responsable' => 'nullable|string|max:255',
@@ -110,10 +115,7 @@ class EcoleController extends Controller
                 $ecole = Ecole::create($ecoleData);
 
                 if ($request->boolean('create_admin')) {
-                    $adminRole = Role::firstOrCreate([
-                        'name' => 'admin',
-                        'guard_name' => 'web',
-                    ]);
+                    $adminRole = RoleResolver::schoolAdminRole($ecole->id);
 
                     $adminUser = User::create([
                         'name' => $validated['admin_name'],
@@ -160,6 +162,7 @@ class EcoleController extends Controller
      */
     public function show(Ecole $ecole)
     {
+        Gate::authorize('ecoles.view');
         // Charger les compteurs de ressources pour le monitoring détaillé
         $ecole->loadCount(['users', 'etudiants', 'classes', 'matieres', 'inscriptions', 'enseignants']);
         $ecole->load([
@@ -178,6 +181,7 @@ class EcoleController extends Controller
      */
     public function edit(Ecole $ecole)
     {
+        Gate::authorize('ecoles.update');
         return view('admin.ecole.edit', compact('ecole'));
     }
 
@@ -186,7 +190,8 @@ class EcoleController extends Controller
      */
     public function update(Request $request, Ecole $ecole)
     {
-        $isSuperAdmin = auth()->user()->hasRole('Super Admin');
+        Gate::authorize('update', $ecole);
+        $canManageAllSchools = auth()->user()->can('ecoles.update');
         
         $rules = [
             'nom_responsable' => 'nullable|string|max:255',
@@ -196,7 +201,7 @@ class EcoleController extends Controller
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
 
-        if ($isSuperAdmin) {
+        if ($canManageAllSchools) {
             $rules['nom'] = 'required|string|max:255';
             $rules['limite_etudiants'] = 'nullable|integer';
             $rules['is_active'] = 'boolean';
@@ -213,13 +218,13 @@ class EcoleController extends Controller
             $validated['logo'] = $logoPath;
         }
 
-        if ($isSuperAdmin) {
+        if ($canManageAllSchools) {
             $validated['slug'] = Str::slug($request->nom);
         }
 
         $ecole->update($validated);
 
-        if ($isSuperAdmin) {
+        if ($canManageAllSchools) {
             return redirect()->route('admin.ecole.index')
                 ->with('success', 'Établissement mis à jour avec succès.');
         }
@@ -232,6 +237,7 @@ class EcoleController extends Controller
      */
     public function toggleStatus(Ecole $ecole)
     {
+        Gate::authorize('ecoles.toggle_status');
         $ecole->update(['is_active' => !$ecole->is_active]);
 
         $message = $ecole->is_active
@@ -246,6 +252,7 @@ class EcoleController extends Controller
      */
     public function destroy(Ecole $ecole)
     {
+        Gate::authorize('ecoles.delete');
         $ecole->update(['is_active' => false]);
 
         return redirect()->route('admin.ecole.index')

@@ -11,6 +11,7 @@ use App\Models\Jour;
 use App\Models\Matiere;
 use App\Models\Niveau;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -18,6 +19,7 @@ class EmploiDuTempsController extends Controller
 {
     public function downloadPDFByClasse($id)
     {
+        Gate::authorize('emplois_du_temps.export');
         $classe = Classe::findOrFail($id);
         $annee = Annee_scolaire::whereIn('status', ['active', 'actif'])->first();
         $jours = Jour::all();
@@ -51,6 +53,7 @@ class EmploiDuTempsController extends Controller
      */
     public function downloadPDFByTeacher($id)
     {
+        Gate::authorize('emplois_du_temps.export');
         $enseignant = Enseignant::findOrFail($id);
         $annee = Annee_scolaire::whereIn('status', ['active', 'actif'])->first();
         $jours = Jour::all();
@@ -82,6 +85,7 @@ class EmploiDuTempsController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('emplois_du_temps.view');
         $niveaux = Niveau::all();
         $query = Classe::with('niveau')->withCount('emploisDuTemps');
 
@@ -103,6 +107,7 @@ class EmploiDuTempsController extends Controller
      */
     public function create(Request $request)
     {
+        Gate::authorize('emplois_du_temps.create');
         $classeId = $request->get('classe_id');
 
         return view('admin.emploi_du_temps.create', [
@@ -121,6 +126,7 @@ class EmploiDuTempsController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('emplois_du_temps.create');
         $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -188,6 +194,7 @@ class EmploiDuTempsController extends Controller
      */
     public function edit(Emploi_du_temps $emploi_du_temps)
     {
+        Gate::authorize('emplois_du_temps.update');
         return view('admin.emploi_du_temps.edit', [
             'emploi_du_temps' => $emploi_du_temps->load(['classe', 'matiere', 'enseignant', 'anneeScolaire', 'horaire', 'jour']),
             'classes' => Classe::all(),
@@ -204,6 +211,7 @@ class EmploiDuTempsController extends Controller
      */
     public function update(Request $request, Emploi_du_temps $emploi_du_temps)
     {
+        Gate::authorize('emplois_du_temps.update');
         $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -251,6 +259,7 @@ class EmploiDuTempsController extends Controller
 
     public function show(Emploi_du_temps $emploi_du_temps)
     {
+        Gate::authorize('emplois_du_temps.view');
         $emploi_du_temps->load(['classe', 'matiere', 'enseignant', 'anneeScolaire', 'horaire', 'jour']);
         return view('admin.emploi_du_temps.show', compact('emploi_du_temps'));
     }
@@ -260,6 +269,7 @@ class EmploiDuTempsController extends Controller
      */
     public function destroy(Emploi_du_temps $emploi_du_temps)
     {
+        Gate::authorize('emplois_du_temps.delete');
         $emploi_du_temps->delete();
         return redirect()
             ->route('admin.emploi_du_temps.index')
@@ -270,6 +280,7 @@ class EmploiDuTempsController extends Controller
      */
     public function byClasse($id)
     {
+        Gate::authorize('emplois_du_temps.view');
         $classe = Classe::findOrFail($id);
         $jours = Jour::all();
         $horaires = Horaire::orderBy('heure_debut')->get();
@@ -292,6 +303,7 @@ class EmploiDuTempsController extends Controller
      */
     public function byTeacher($id)
     {
+        Gate::authorize('emplois_du_temps.view');
         $enseignant = Enseignant::findOrFail($id);
         $jours = Jour::all();
         $horaires = Horaire::orderBy('heure_debut')->get();
@@ -313,6 +325,7 @@ class EmploiDuTempsController extends Controller
      */
     public function bySalle($salle)
     {
+        Gate::authorize('emplois_du_temps.view');
         $schedules = Emploi_du_temps::with(['classe', 'matiere', 'enseignant', 'horaire', 'jour'])
             ->where('salle', $salle)
             ->orderBy('jours_id')
@@ -327,6 +340,7 @@ class EmploiDuTempsController extends Controller
      */
     public function getTeachersByClasseAndMatiere(Request $request)
     {
+        Gate::authorize('emplois_du_temps.view');
         $user = auth()->user();
         $matiere_id = $request->matiere_id;
         $classe_id = $request->classe_id;

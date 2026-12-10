@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cycle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CycleController extends Controller
 {
@@ -12,6 +13,7 @@ class CycleController extends Controller
      */
     public function index()
     {
+        Gate::authorize('cycles.view');
         $cycles = Cycle::with('niveaux')->paginate(10);
         return view('admin.cycle.index', compact('cycles'));
     }
@@ -21,6 +23,7 @@ class CycleController extends Controller
      */
     public function create()
     {
+        Gate::authorize('cycles.manage');
         return view('admin.cycle.create');
     }
 
@@ -30,6 +33,7 @@ class CycleController extends Controller
 
     public function store(Request $request)
     {
+        Gate::authorize('cycles.manage');
         $request->validate([
             'nom' => 'required|unique:cycles,nom',
         ]);  
@@ -42,6 +46,7 @@ class CycleController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('cycles.view');
         $cycle = Cycle::with('niveaux')->findOrFail($id);
         return view('admin.cycle.show', compact('cycle'));
     }
@@ -51,6 +56,7 @@ class CycleController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('cycles.manage');
         $cycle = Cycle::findOrFail($id);
         return view('admin.cycle.edit', compact('cycle'));
     }
@@ -61,6 +67,7 @@ class CycleController extends Controller
     
     public function update(Request $request, string $id)
     {
+        Gate::authorize('cycles.manage');
         $request->validate([
             'nom' => 'required|unique:cycles,nom,' . $id,
         ]);
@@ -76,6 +83,7 @@ class CycleController extends Controller
 
     public function destroy(string $id)
     {
+        Gate::authorize('cycles.manage');
         $cycle = Cycle::withCount('niveaux')->findOrFail($id);
         
         if ($cycle->niveaux_count > 0) {

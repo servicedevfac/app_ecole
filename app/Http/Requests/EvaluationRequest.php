@@ -11,7 +11,7 @@ class EvaluationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('evaluations.create') ?? false;
     }
 
     /**

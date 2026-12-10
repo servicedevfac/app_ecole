@@ -8,19 +8,16 @@ use App\Models\Enseignant;
 use App\Models\Matiere;
 use App\Models\Classe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AffectationsPedagogiquesController extends Controller
 {
-    //public function __construct()
-    //{
-   //     $this->middleware(['auth', 'permission:gerer-affectations']);
-   // }
-
     /**
      * Liste des affectations
      */
     public function index(Request $request)
     {
+        Gate::authorize('affectations.view');
         $query = AffectationsPedagogiques::with([
             'enseignant',
             'matiere',
@@ -50,6 +47,7 @@ class AffectationsPedagogiquesController extends Controller
      */
     public function create(Request $request)
     {
+        Gate::authorize('affectations.manage');
         return view('admin.enseignant.affectations.create', [
             'enseignants' => Enseignant::orderBy('nom')->orderBy('prenom')->get(),
             'matieres' => Matiere::orderBy('nom')->get(),
@@ -68,6 +66,7 @@ class AffectationsPedagogiquesController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('affectations.manage');
         $request->validate([
             'enseignant_id' => 'required|exists:enseignants,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -108,6 +107,7 @@ class AffectationsPedagogiquesController extends Controller
      */
     public function edit(AffectationsPedagogiques $affectationPedagogique)
     {
+        Gate::authorize('affectations.manage');
         return view('admin.enseignant.affectations.edit', [
             'affectation' => $affectationPedagogique,
             'enseignants' => Enseignant::orderBy('nom')->get(),
@@ -122,6 +122,7 @@ class AffectationsPedagogiquesController extends Controller
      */
     public function update(Request $request, AffectationsPedagogiques $affectationPedagogique)
     {
+        Gate::authorize('affectations.manage');
         $request->validate([
             'enseignant_id' => 'required|exists:enseignants,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -161,6 +162,7 @@ class AffectationsPedagogiquesController extends Controller
      */
     public function destroy(AffectationsPedagogiques $affectationPedagogique)
     {
+        Gate::authorize('affectations.manage');
         // 🔐 Sécurité métier (exemple)
         if (method_exists($affectationPedagogique, 'notes')
             && $affectationPedagogique->notes()->exists()) {

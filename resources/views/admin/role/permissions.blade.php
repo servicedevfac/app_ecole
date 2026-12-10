@@ -1,97 +1,93 @@
 @extends('layouts.app')
-
+@section('title', 'Permissions plateforme du rôle')
 @section('content')
-<div class="breadcrumbs-area">
-    <h3>Gestion des Permissions</h3>
-    <ul>
-        <li>
-            <a href="{{ route('dashboard') }}">Home</a>
-        </li>
-        <li>
-            <a href="{{ route('admin.role.index') }}">Rôles</a>
-        </li>
-        <li>Permissions pour {{ $role->name }}</li>
-    </ul>
-</div>
 
-<div class="card height-auto">
-    <div class="card-body">
-        <div class="heading-layout1">
-            <div class="item-title">
-                <h3>Assigner des permissions au rôle : <span class="text-orange-peel">{{ $role->name }}</span></h3>
-            </div>
-        </div>
-
-        <form action="{{ route('admin.role.update_permissions', $role->id) }}" method="POST" class="new-added-form">
-            @csrf
-            
-            <div class="row gutters-20">
-                @php
-                    // Regroupement des permissions par module (ex: etudiants.view -> etudiants)
-                    $groupedPermissions = $permissions->groupBy(function($item) {
-                        $parts = explode('.', $item->name);
-                        return count($parts) > 1 ? $parts[0] : 'Autres';
-                    });
-                @endphp
-
-                @foreach($groupedPermissions as $module => $perms)
-                <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4">
-                    <div class="permission-group-card p-4 border rounded shadow-sm bg-light h-100">
-                        <h4 class="text-dark bg-yellow p-2 rounded text-center text-capitalize mb-3">
-                            <i class="fas fa-folder-open mr-2"></i> {{ $module }}
-                        </h4>
-                        <div class="permission-list">
-                            @foreach($perms as $permission)
-                            <div class="form-check mb-2 d-flex align-items-center">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission->name }}" 
-                                    id="perm_{{ $permission->id }}" class="form-check-input"
-                                    {{ in_array($permission->id, $rolePermissions) ? 'checked' : '' }}>
-                                <label for="perm_{{ $permission->id }}" class="form-check-label ml-2">
-                                    {{ str_replace(['.', '_'], ' ', $permission->name) }}
-                                </label>
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-
-            <div class="col-12 form-group mg-t-30">
-                <button type="submit" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark">
-                    <i class="fas fa-save mr-2"></i> Enregistrer les modifications
-                </button>
-                <a href="{{ route('admin.role.index') }}" class="btn-fill-lg bg-blue-dark btn-hover-yellow ml-2 text-white">
-                    Annuler
-                </a>
-            </div>
-        </form>
+    <div class="breadcrumbs-area">
+        <h3>Permissions Plateforme</h3>
+        <ul>
+            <li><a href="{{ route('dashboard') }}">Accueil</a></li>
+            <li><a href="{{ route('admin.role.index') }}">Rôles plateforme</a></li>
+            <li>{{ $role->name }}</li>
+        </ul>
     </div>
-</div>
 
-<style>
-    .permission-group-card {
-        transition: transform 0.2s ease, shadow 0.2s ease;
-        border-bottom: 4px solid #fec107 !important;
-    }
-    .permission-group-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
-    }
-    .permission-group-card h4 {
-        font-size: 1.1rem;
-        font-weight: 600;
-        margin-top: -10px;
-    }
-    .form-check-label {
-        font-weight: 400;
-        color: #555;
-        cursor: pointer;
-        transition: color 0.2s;
-    }
-    .form-check-input:checked + .form-check-label {
-        color: #000;
-        font-weight: 500;
-    }
-</style>
+    <div class="card height-auto sa-table-card">
+        <div class="card-body">
+            <div class="sa-table-header">
+                <div>
+                    <h3 class="mb-1">Permissions plateforme pour : <span style="color: #042954;">{{ $role->name }}</span></h3>
+                    <p class="sa-subtitle mb-0">Seules les permissions d'administration plateforme sont proposées ici.</p>
+                </div>
+                <div class="d-flex" style="gap: 8px;">
+                    <button type="button" class="btn btn-light btn-sm" onclick="toggleAllPermissions(true)" style="border-radius: 8px; font-weight: 600;">Tout cocher</button>
+                    <button type="button" class="btn btn-light btn-sm" onclick="toggleAllPermissions(false)" style="border-radius: 8px; font-weight: 600;">Tout décocher</button>
+                </div>
+            </div>
+
+            <form action="{{ route('admin.role.update_permissions', $role->id) }}" method="POST">
+                @csrf
+
+                <div class="row">
+                    @foreach($groupedCatalog as $moduleKey => $module)
+                        <div class="col-12 col-md-6 col-xl-4 mb-4">
+                            <div style="border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; height: 100%; overflow: hidden;">
+                                <div class="d-flex align-items-center justify-content-between px-3 py-2" style="background: #042954; color: #ffffff;">
+                                    <span style="font-weight: 700; font-size: 13.5px;">
+                                        <i class="fas fa-folder-open mr-2" style="color: #ffae01;"></i>{{ $module['label'] }}
+                                    </span>
+                                    <button type="button" class="btn btn-sm p-0 text-white" style="font-size: 11px; text-decoration: underline;" onclick="toggleModulePermissions('{{ $moduleKey }}')">
+                                        Basculer
+                                    </button>
+                                </div>
+                                <div class="p-3">
+                                    @foreach($module['permissions'] as $permName => $permLabel)
+                                        @if(isset($permissionsByName[$permName]))
+                                            <label class="d-flex align-items-start mb-2" style="gap: 8px; cursor: pointer; font-size: 13px; color: #1e293b; font-weight: 500;">
+                                                <input
+                                                    type="checkbox"
+                                                    name="permissions[]"
+                                                    value="{{ $permName }}"
+                                                    class="perm-checkbox perm-module-{{ $moduleKey }}"
+                                                    style="margin-top: 3px;"
+                                                    {{ in_array($permName, old('permissions', $rolePermissionNames), true) ? 'checked' : '' }}
+                                                >
+                                                <span>
+                                                    <span style="display: block;">{{ $permLabel }}</span>
+                                                    <small style="color: #64748b; font-size: 11px;"><code>{{ $permName }}</code></small>
+                                                </span>
+                                            </label>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="d-flex justify-content-end pt-3" style="gap: 10px; border-top: 1px solid #e2e8f0;">
+                    <a href="{{ route('admin.role.index') }}" class="btn btn-light" style="border-radius: 10px; font-weight: 600; padding: 10px 20px;">Annuler</a>
+                    <button type="submit" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark" style="border-radius: 10px; font-weight: 600;">
+                        <i class="fas fa-save mr-2"></i> Enregistrer les permissions
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        function toggleAllPermissions(checked) {
+            document.querySelectorAll('.perm-checkbox').forEach(function (cb) {
+                cb.checked = checked;
+            });
+        }
+
+        function toggleModulePermissions(moduleKey) {
+            var boxes = Array.from(document.querySelectorAll('.perm-module-' + moduleKey));
+            var allChecked = boxes.length > 0 && boxes.every(function (cb) { return cb.checked; });
+            boxes.forEach(function (cb) { cb.checked = !allChecked; });
+        }
+    </script>
+    @endpush
+
 @endsection

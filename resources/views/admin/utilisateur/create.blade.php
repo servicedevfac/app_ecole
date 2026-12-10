@@ -89,34 +89,47 @@
                 <!-- Section : Rôle & École -->
                 <div class="mb-4">
                     <h6 style="text-transform: uppercase; font-size: 11px; letter-spacing: 1.5px; font-weight: 700; color: #718096; margin-bottom: 20px;">
-                        <i class="fas fa-shield-alt mr-2"></i> Rôle & Affectation
+                        <i class="fas fa-shield-alt mr-2"></i> Rôles &amp; Affectation
                     </h6>
                     <div class="row gutters-20">
                         <div class="col-xl-6 col-lg-6 col-12 form-group">
-                            <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Rôle <span class="text-danger">*</span></label>
-                            <select name="role_id" id="role_id" class="form-control" required onchange="toggleEcoleField()"
-                                style="border-radius: 10px; border: 1px solid #edf2f7; padding: 10px 15px;">
-                                <option value="">— Choisir un rôle —</option>
-                                @foreach($roles as $role)
-                                    <option value="{{ $role->id }}" data-name="{{ $role->name }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
-                                        @if($role->name == 'admin')
-                                            Administrateur
-                                        @elseif($role->name == 'enseignant')
-                                            Enseignant
-                                        @elseif($role->name == 'parent')
-                                            Parent
-                                        @elseif($role->name == 'student')
-                                            Élève
-                                        @else
-                                            {{ $role->name }}
-                                        @endif
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                Rôles attribués <span class="text-danger">*</span>
+                            </label>
+                            @php
+                                $oldRoleIds = collect(old('role_ids', old('role_id') ? [old('role_id')] : []))->map(fn ($id) => (string) $id)->all();
+                            @endphp
+                            <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #ffffff; max-height: 220px; overflow-y: auto;">
+                                @forelse($roles as $role)
+                                    @php
+                                        $roleScope = ($role->scope ?? 'school') === 'platform' || (bool) ($role->is_protected ?? false) ? 'platform' : 'school';
+                                    @endphp
+                                    <label class="d-flex align-items-center justify-content-between mb-2" style="cursor: pointer; font-weight: 500; color: #1e293b; text-transform: none; letter-spacing: 0; font-size: 14px;">
+                                        <span class="d-flex align-items-center" style="gap: 8px;">
+                                            <input type="checkbox"
+                                                name="role_ids[]"
+                                                value="{{ $role->id }}"
+                                                class="role-checkbox"
+                                                data-scope="{{ $roleScope }}"
+                                                onchange="toggleEcoleField()"
+                                                {{ in_array((string) $role->id, $oldRoleIds, true) ? 'checked' : '' }}>
+                                            <span>{{ $role->name }}</span>
+                                        </span>
+                                        <span class="badge" style="background: {{ $roleScope === 'platform' ? '#042954' : '#eef2ff' }}; color: {{ $roleScope === 'platform' ? '#ffffff' : '#3730a3' }}; font-size: 11px; padding: 3px 8px; border-radius: 6px;">
+                                            {{ $roleScope === 'platform' ? 'Plateforme' : 'Établissement' }}
+                                        </span>
+                                    </label>
+                                @empty
+                                    <span class="text-muted" style="font-size: 13px;">Aucun rôle assignable disponible.</span>
+                                @endforelse
+                            </div>
+                            <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
+                                <i class="fas fa-info-circle mr-1"></i> Sélectionnez un ou plusieurs rôles pour cumuler leurs permissions.
+                            </small>
                         </div>
 
                         <div class="col-xl-6 col-lg-6 col-12 form-group" id="ecole_field">
-                            @if($canSelectEcole ?? (auth()->check() && auth()->user()->hasRole('Super Admin')))
+                            @if($canSelectEcole ?? false)
                                 <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
                                     Établissement <span class="text-danger" id="ecole_required_star">*</span>
                                 </label>
@@ -130,7 +143,7 @@
                                     @endforeach
                                 </select>
                                 <small class="text-muted" style="font-size: 12px; margin-top: 5px; display: block;">
-                                    <i class="fas fa-info-circle mr-1"></i> Obligatoire pour tous les rôles sauf Super Admin.
+                                    <i class="fas fa-info-circle mr-1"></i> Obligatoire pour tout compte rattaché à un établissement.
                                 </small>
                             @else
                                 <label style="font-weight: 600; color: #4a5568; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
@@ -146,6 +159,31 @@
                             @endif
                         </div>
                     </div>
+
+                    @if(!empty($canManageDirectPermissions) && !empty($groupedPermissions))
+                        <div class="mt-4 pt-3" style="border-top: 1px solid #edf2f7;">
+                            <h6 style="text-transform: uppercase; font-size: 11px; letter-spacing: 1.5px; font-weight: 700; color: #718096; margin-bottom: 14px;">
+                                <i class="fas fa-key mr-2"></i> Permissions directes individuelles (optionnel)
+                            </h6>
+                            <div class="row gutters-20">
+                                @foreach($groupedPermissions as $moduleKey => $module)
+                                    <div class="col-xl-4 col-md-6 col-12 mb-3">
+                                        <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; height: 100%;">
+                                            <div style="font-weight: 700; font-size: 13px; color: #042954; margin-bottom: 8px;">{{ $module['label'] }}</div>
+                                            @foreach($module['permissions'] as $permName => $permLabel)
+                                                <label class="d-flex align-items-start mb-1" style="gap: 8px; font-size: 12.5px; color: #334155; font-weight: 400; text-transform: none; letter-spacing: 0; cursor: pointer;">
+                                                    <input type="checkbox" name="direct_permissions[]" value="{{ $permName }}"
+                                                        {{ in_array($permName, old('direct_permissions', []), true) ? 'checked' : '' }}
+                                                        style="margin-top: 3px;">
+                                                    <span>{{ $permLabel }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Boutons -->
@@ -196,17 +234,18 @@
     @push('scripts')
     <script>
         function toggleEcoleField() {
-            const roleSelect = document.getElementById('role_id');
+            const roleCheckboxes = document.querySelectorAll('.role-checkbox');
             const ecoleField = document.getElementById('ecole_field');
             const ecoleSelect = document.getElementById('ecole_id');
             const star = document.getElementById('ecole_required_star');
 
-            if (!roleSelect || !ecoleField || !ecoleSelect) return;
+            if (!ecoleField || !ecoleSelect) return;
 
-            const selectedOption = roleSelect.options[roleSelect.selectedIndex];
-            const roleName = selectedOption ? selectedOption.getAttribute('data-name') : '';
+            const hasPlatformRole = Array.from(roleCheckboxes).some(
+                (cb) => cb.checked && cb.getAttribute('data-scope') === 'platform'
+            );
 
-            if (roleName === 'Super Admin') {
+            if (hasPlatformRole) {
                 ecoleField.style.opacity = '0.4';
                 ecoleField.style.pointerEvents = 'none';
                 ecoleSelect.required = false;

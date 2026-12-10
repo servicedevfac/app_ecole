@@ -96,7 +96,7 @@ class NoteController extends Controller
 
     public function valider(Evaluation $evaluation)
     {
-        Gate::authorize('notes.update');
+        Gate::authorize('notes.validate');
         if ($evaluation->estArchivee()) {
             return back()->with('error', 'Validation impossible : cette année est archivée.');
         }

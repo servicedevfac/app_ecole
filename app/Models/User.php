@@ -68,4 +68,28 @@ class User extends Authenticatable
     {
         return $this->hasOne(Enseignant::class, 'user_id');
     }
+
+    /**
+     * Indique si l'utilisateur dispose du rôle système protégé de plateforme (sans récursion Gate).
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->roles->contains(function ($role) {
+            $isProtectedPlatform = (bool) ($role->is_protected ?? false) && ($role->scope ?? null) === 'platform';
+
+            return $isProtectedPlatform || $role->name === 'Super Admin';
+        });
+    }
+
+    /**
+     * Liste plate des permissions effectives de l'utilisateur (pour le frontend / JS / Vue).
+     */
+    public function allPermissionNames(): array
+    {
+        if ($this->isSuperAdmin()) {
+            return \App\Support\PermissionRegistry::superAdminPermissionNames();
+        }
+
+        return $this->getAllPermissions()->pluck('name')->unique()->values()->all();
+    }
 }

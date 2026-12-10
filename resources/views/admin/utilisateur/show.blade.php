@@ -75,8 +75,8 @@
                                 <span style="font-size: 14px; color: #4a5568;">
                                     @if($user->ecole)
                                         <strong>{{ $user->ecole->nom }}</strong>
-                                    @elseif($user->hasRole('Super Admin'))
-                                        <em style="color: #a0aec0;">Global (Super Admin)</em>
+                                    @elseif($user->can('plateforme.bypass_tenant'))
+                                        <em style="color: #a0aec0;">Global (Plateforme)</em>
                                     @else
                                         <em style="color: #a0aec0;">Non assigné</em>
                                     @endif
@@ -169,6 +169,19 @@
                             <p>Aucun rôle assigné à cet utilisateur.</p>
                         </div>
                     @endforelse
+
+                    @if($user->permissions->isNotEmpty())
+                        <div class="mb-4 p-3" style="background: #f8fafc; border-radius: 12px; border-left: 4px solid #042954;">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge mr-2" style="background: #042954; color: #ffffff; padding: 5px 12px; border-radius: 8px; font-weight: 700;">Permissions directes</span>
+                            </div>
+                            <div class="d-flex flex-wrap" style="gap: 6px;">
+                                @foreach($user->permissions as $perm)
+                                    <span style="background: #ebf8ff; color: #2b6cb0; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;">{{ $perm->name }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     <!-- Assigned School Info -->
                     @if($user->ecole)

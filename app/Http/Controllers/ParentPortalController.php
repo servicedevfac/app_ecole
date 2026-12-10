@@ -183,8 +183,8 @@ class ParentPortalController extends Controller
     {
         $parent = Parents::where('user_id', Auth::id())->first();
         
-        if (!$parent && Auth::user()->hasRole('Super Admin')) {
-            // Pour le Super Admin, on prend le premier parent disponible pour le test
+        if (!$parent && Auth::user()->can('portail_parent.impersonate')) {
+            // Pour un utilisateur autorisé à prévisualiser le portail parent
             $parent = Parents::first();
         }
 

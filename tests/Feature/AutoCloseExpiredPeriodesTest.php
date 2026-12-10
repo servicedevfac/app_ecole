@@ -34,7 +34,16 @@ class AutoCloseExpiredPeriodesTest extends TestCase
         TenantManager::setEcoleId($ecole->id);
 
         $role = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        foreach (['notes.view', 'notes.create', 'notes.update'] as $permName) {
+        foreach ([
+            'dashboard.ecole.view',
+            'periodes.view',
+            'evaluations.view',
+            'evaluations.create',
+            'notes.view',
+            'notes.create',
+            'notes.update',
+            'notes.validate',
+        ] as $permName) {
             $perm = Permission::firstOrCreate(['name' => $permName, 'guard_name' => 'web']);
             if (!$role->hasPermissionTo($perm)) {
                 $role->givePermissionTo($perm);

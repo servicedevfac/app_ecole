@@ -12,6 +12,7 @@ use App\Models\Inscription;
 use App\Models\Niveau;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\InscriptionRequest;
 
 class InscriptionController extends Controller
@@ -21,6 +22,7 @@ class InscriptionController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('inscriptions.view');
         $query = Inscription::with(['student', 'anneeScolaire', 'cycle', 'niveau', 'classe']);
 
         if ($request->has('search') && $request->search != '') {
@@ -50,6 +52,7 @@ class InscriptionController extends Controller
      */
     public function create(Request $request)
     {
+        Gate::authorize('inscriptions.create');
         $annees = Annee_scolaire::where('status', 'actif')->get();
         $etudiants = Student::doesntHave('inscriptions')->get();
         $cycles = Cycle::all();
@@ -85,6 +88,7 @@ class InscriptionController extends Controller
      */
     public function store(InscriptionRequest $request)
     {
+        Gate::authorize('inscriptions.create');
         $anneeActive = Annee_scolaire::active();
 
         return \DB::transaction(function () use ($request) {
@@ -171,6 +175,7 @@ class InscriptionController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('inscriptions.view');
         $inscription = Inscription::findOrFail($id);
         return view('admin.etudiant.inscription.show', compact('inscription'));
     }
@@ -180,6 +185,7 @@ class InscriptionController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('inscriptions.update');
         $inscription = Inscription::findOrFail($id);
         $annees = Annee_scolaire::where('status', 'actif')->get();
         $etudiants = Student::all();
@@ -215,6 +221,7 @@ class InscriptionController extends Controller
      */
     public function update(InscriptionRequest $request, string $id)
     {
+        Gate::authorize('inscriptions.update');
         $anneeActive = Annee_scolaire::active();
 
         return \DB::transaction(function () use ($request, $id) {
@@ -280,6 +287,7 @@ class InscriptionController extends Controller
      */
     public function destroy(string $id)
     {
+        Gate::authorize('inscriptions.delete');
         $inscription = Inscription::findOrFail($id);
         $inscription->delete();
         return redirect()->route('admin.inscription.index')->with('success', 'Inscription supprime avec succes');

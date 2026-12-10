@@ -78,7 +78,7 @@ class StudentController extends Controller
     {
         Gate::authorize('etudiants.create');
 
-        if (!auth()->user()->hasRole('Super Admin') && auth()->user()->ecole_id) {
+        if (!auth()->user()->can('plateforme.bypass_tenant') && auth()->user()->ecole_id) {
             $ecole = \App\Models\Ecole::find(auth()->user()->ecole_id);
             if ($ecole && !app(\App\Services\SubscriptionService::class)->canAddStudent($ecole)) {
                 return redirect()->back()->withInput()->with(
@@ -149,7 +149,7 @@ class StudentController extends Controller
                     'ecole_id' => $etudiant->ecole_id,
                     'must_change_password' => true,
                 ]);
-                $user->assignRole('parent');
+                $user->assignRole(\App\Support\RoleResolver::parentRole($etudiant->ecole_id));
             }
             
             $parent->update(['user_id' => $user->id]);
@@ -282,6 +282,7 @@ class StudentController extends Controller
      */
     public function affectation()
     {
+        Gate::authorize('inscriptions.create');
         return view('admin.etudiant.affectation');
     }
 
@@ -290,6 +291,7 @@ class StudentController extends Controller
      */
     public function affect(Request $request)
     {
+        Gate::authorize('inscriptions.create');
         $request->validate([
             'ids' => 'required|array',
             'ids.*' => 'exists:students,id',
@@ -310,6 +312,7 @@ class StudentController extends Controller
 
     public function credentials(Request $request)
     {
+        Gate::authorize('etudiants.view_credentials');
         $etudiant = Student::with('parents')->findOrFail($request->id);
         $parent = $etudiant->parents->first();
         $password = $request->password;
@@ -318,6 +321,7 @@ class StudentController extends Controller
 
     public function exportFiche($id)
     {
+        Gate::authorize('etudiants.export');
         $etudiant = Student::with([
             'parents',
             'inscriptions.anneeScolaire',

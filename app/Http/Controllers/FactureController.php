@@ -14,7 +14,7 @@ class FactureController extends Controller
      */
     public function index(Request $request)
     {
-        Gate::authorize('paiements.view');
+        Gate::authorize('factures.view');
         
         $query = Facture::with(['inscription.student', 'inscription.classe']);
 
@@ -40,7 +40,7 @@ class FactureController extends Controller
      */
     public function create()
     {
-
+        Gate::authorize('factures.manage');
     }
 
     /**
@@ -48,7 +48,7 @@ class FactureController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Gate::authorize('factures.manage');
     }
 
     /**
@@ -56,7 +56,7 @@ class FactureController extends Controller
      */
     public function show(Facture $facture)
     {
-        Gate::authorize('paiements.view');
+        Gate::authorize('factures.view');
         $facture->load(['inscription.student', 'inscription.classe', 'lines', 'payments']);
         return view('admin.factures.show', compact('facture'));
     }
@@ -66,7 +66,7 @@ class FactureController extends Controller
      */
     public function edit(Facture $facture)
     {
-
+        Gate::authorize('factures.manage');
     }
 
     /**
@@ -74,7 +74,7 @@ class FactureController extends Controller
      */
     public function update(Request $request, Facture $facture)
     {
-
+        Gate::authorize('factures.manage');
     }
 
     /**
@@ -82,6 +82,6 @@ class FactureController extends Controller
      */
     public function destroy(Facture $facture)
     {
-        //
+        Gate::authorize('factures.manage');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Niveau;
 use App\Models\Cycle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class NiveauController extends Controller
 {
@@ -13,6 +14,7 @@ class NiveauController extends Controller
      */
     public function index()
     {
+        Gate::authorize('niveaux.view');
         $niveaux = Niveau::with(['cycle', 'classes'])->paginate(10);
         return view('admin.niveau.index', compact('niveaux'));
     }
@@ -22,6 +24,7 @@ class NiveauController extends Controller
      */
     public function create()
     {
+        Gate::authorize('niveaux.manage');
         $cycles = Cycle::all();
         return view('admin.niveau.create', compact('cycles'));
     }
@@ -31,6 +34,7 @@ class NiveauController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('niveaux.manage');
         $request->validate([
             'nom' => 'required|unique:niveaux,nom',
             'cycle_id' => 'required|exists:cycles,id',
@@ -48,6 +52,7 @@ class NiveauController extends Controller
      */
     public function show(string $id)
     {
+        Gate::authorize('niveaux.view');
         $niveau = Niveau::with(['cycle', 'classes'])->findOrFail($id);
         return view('admin.niveau.show', compact('niveau'));      
     }
@@ -57,6 +62,7 @@ class NiveauController extends Controller
      */
     public function edit(string $id)
     {
+        Gate::authorize('niveaux.manage');
         $niveau = Niveau::findOrFail($id);
         $cycles = Cycle::all();
         return view('admin.niveau.edit', compact('niveau', 'cycles'));
@@ -67,6 +73,7 @@ class NiveauController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        Gate::authorize('niveaux.manage');
         $request->validate([
             'nom' => 'required|unique:niveaux,nom,' . $id,
             'cycle_id' => 'required|exists:cycles,id',
@@ -82,6 +89,7 @@ class NiveauController extends Controller
      */
     public function destroy(Niveau $niveau)
     {
+        Gate::authorize('niveaux.manage');
         if ($niveau->classes()->count() > 0) {
             return redirect()->route('admin.niveau.index')
                 ->with('error', 'Impossible de supprimer ce niveau car il contient des classes actives.');

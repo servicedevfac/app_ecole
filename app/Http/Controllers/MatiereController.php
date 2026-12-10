@@ -6,6 +6,7 @@ use App\Models\Classe;
 use App\Models\Cycle;
 use App\Models\Matiere;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class MatiereController extends Controller
@@ -15,6 +16,7 @@ class MatiereController extends Controller
      */
     public function index()
     {
+        Gate::authorize('matieres.view');
         $matieres = Matiere::withCount('classes')->paginate(10);
         $classes = Classe::all();
         return view('admin.matiere.index', compact('matieres', 'classes'));
@@ -25,6 +27,7 @@ class MatiereController extends Controller
      */
     public function create()
     {
+        Gate::authorize('matieres.manage');
         $classes = Classe::all();
         return view('admin.matiere.create', compact('classes'));
     }
@@ -34,6 +37,7 @@ class MatiereController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('matieres.manage');
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'code' => 'required|string|max:50|unique:matieres,code',
@@ -48,6 +52,7 @@ class MatiereController extends Controller
      */
     public function show(Matiere $matiere)
     {
+        Gate::authorize('matieres.view');
         $matiere->load('classes');
         return view('admin.matiere.show', compact('matiere')); 
     }
@@ -57,6 +62,7 @@ class MatiereController extends Controller
      */
     public function edit(Matiere $matiere)
     {
+        Gate::authorize('matieres.manage');
         $classes = Classe::all();
         return view('admin.matiere.edit', compact('matiere', 'classes'));
     }
@@ -66,6 +72,7 @@ class MatiereController extends Controller
      */
     public function update(Request $request, Matiere $matiere)
     {
+        Gate::authorize('matieres.manage');
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'code' => 'required|string|max:50|unique:matieres,code,' . $matiere->id,
@@ -81,6 +88,7 @@ class MatiereController extends Controller
      */
     public function destroy(Matiere $matiere)
     {
+        Gate::authorize('matieres.manage');
         // Vérifier si des évaluations ou des classes sont liées
         if ($matiere->classes()->count() > 0 || $matiere->evaluations()->count() > 0) {
             return redirect()->route('admin.matiere.index')
@@ -93,12 +101,14 @@ class MatiereController extends Controller
     }
     public function assignematieresClasse()
     {
+        Gate::authorize('matieres.manage');
         $matieres = Matiere::all();
         $classe = Classe::all();
         return view('admin.matiere.assignematiere', compact('matieres', 'classe'));
     }
     public function assignematiere(Request $request )
     {
+        Gate::authorize('matieres.manage');
         $request->validate([
             'matiere_id' => 'required|exists:matieres,id',
             'classe_id' => 'required|exists:classes,id',

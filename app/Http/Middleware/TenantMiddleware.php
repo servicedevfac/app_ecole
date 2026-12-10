@@ -30,8 +30,8 @@ class TenantMiddleware
         if (auth()->check()) {
             $user = auth()->user();
 
-            if ($user->hasRole('Super Admin')) {
-                // Super Admin : accès global, pas de filtre tenant
+            if ($user->can('plateforme.bypass_tenant')) {
+                // Accès global plateforme, pas de filtre tenant
                 TenantManager::setSuperAdmin(true);
             } elseif ($user->ecole_id) {
                 // Bloquer immédiatement l'accès si l'établissement est désactivé
@@ -52,7 +52,7 @@ class TenantMiddleware
                 // Vérifier l'abonnement actif (après les 10 jours de grâce, blocage)
                 $subscription = $ecole?->activeSubscription;
                 if ($subscription && $subscription->isBlocked()) {
-                    if ($user->hasRole('admin')) {
+                    if ($user->can('mon_abonnement.view')) {
                         if (!$request->routeIs('school.subscription.*', 'logout')) {
                             return redirect()->route('school.subscription.index')->with(
                                 'error',
@@ -70,7 +70,7 @@ class TenantMiddleware
                     }
                 }
             }
-            // Si l'utilisateur n'a pas d'école et n'est pas Super Admin,
+            // Si l'utilisateur n'a pas d'école et n'a pas plateforme.bypass_tenant,
             // TenantManager reste vide → EcoleScope bloquera par sécurité (1=0)
         }
 

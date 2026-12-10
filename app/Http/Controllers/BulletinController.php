@@ -14,6 +14,7 @@ use App\Services\BulletinService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 
 class BulletinController extends Controller
 {
@@ -25,6 +26,7 @@ class BulletinController extends Controller
     }
     public function index(Request $request)
     {
+        Gate::authorize('bulletins.view');
         $selected_annee_id = $request->query('annee_scolaire_id');
         $annees = Annee_scolaire::orderBy('date_debut', 'desc')->get();
         
@@ -57,6 +59,7 @@ class BulletinController extends Controller
     
     public function generate(Request $request, Classe $classe)
     {
+        Gate::authorize('bulletins.generate');
         $selected_annee_id = $request->query('annee_scolaire_id');
         
         if ($selected_annee_id) {
@@ -82,6 +85,7 @@ class BulletinController extends Controller
 //
     public function studentBulletin(Request $request, Classe $classe, Student $student)
     {
+        Gate::authorize('bulletins.generate');
         $annee = Annee_scolaire::active();
         if (!$annee) {
             return back()->with('error', 'Aucune année scolaire active.');
@@ -109,6 +113,7 @@ class BulletinController extends Controller
     
     public function downloadPDF(Request $request, Classe $classe, Student $student)
     {
+        Gate::authorize('bulletins.export');
         $annee = Annee_scolaire::active();
         if (!$annee) {
             return back()->with('error', 'Aucune année scolaire active.');
@@ -145,6 +150,7 @@ class BulletinController extends Controller
 
     public function downloadAllPDFs(Request $request, Classe $classe)
     {
+        Gate::authorize('bulletins.export');
         $selected_annee_id = $request->query('annee_scolaire_id');
         
         if ($selected_annee_id) {

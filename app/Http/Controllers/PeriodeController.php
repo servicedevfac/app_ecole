@@ -6,11 +6,13 @@ use Illuminate\Http\Request;
 
 use App\Models\Periode;
 use App\Models\Annee_scolaire;
+use Illuminate\Support\Facades\Gate;
 
 class PeriodeController extends Controller
 {
     public function index()
     {
+        Gate::authorize('periodes.view');
         Periode::fermerPeriodesExpirees();
 
         $periodes = Periode::with('anneeScolaire')->paginate(10);
@@ -19,12 +21,14 @@ class PeriodeController extends Controller
 
     public function create()
     {
+        Gate::authorize('periodes.create');
         $annees = Annee_scolaire::all();
         return view('admin.periodes.create', compact('annees'));
     }
 
     public function store(Request $request)
     {
+        Gate::authorize('periodes.create');
         $request->validate([
             'nom' => 'required|string|max:255',
             'type' => 'required|in:trimestre,semestre',
@@ -45,12 +49,14 @@ class PeriodeController extends Controller
 
     public function edit(Periode $periode)
     {
+        Gate::authorize('periodes.update');
         $annees = Annee_scolaire::all();
         return view('admin.periodes.edit', compact('periode', 'annees'));
     }
 
     public function update(Request $request, Periode $periode)
     {
+        Gate::authorize('periodes.update');
         $request->validate([
             'nom' => 'required|string|max:255',
             'type' => 'required|in:trimestre,semestre',
@@ -71,6 +77,7 @@ class PeriodeController extends Controller
 
     public function destroy(Periode $periode)
     {
+        Gate::authorize('periodes.delete');
         $periode->delete();
         return redirect()->route('admin.periodes.index')->with('success', 'Période supprimée avec succès.');
     }

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 
 use App\Models\Periode;
 use App\Http\Requests\EvaluationRequest;
+use Illuminate\Support\Facades\Gate;
 
 class EvaluationController extends Controller
 {
@@ -20,6 +21,7 @@ class EvaluationController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Evaluation::class);
         Periode::fermerPeriodesExpirees();
 
         $user = auth()->user();
@@ -80,6 +82,7 @@ class EvaluationController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Evaluation::class);
         Periode::fermerPeriodesExpirees();
 
         $user = auth()->user();
@@ -105,6 +108,7 @@ class EvaluationController extends Controller
      * Store a newly created resource in storage.
      */public function store(EvaluationRequest $request)
         {
+            Gate::authorize('create', Evaluation::class);
             $periode = Periode::findOrFail($request->periode_id);
 
             if ($periode->anneeScolaire->status === 'archived') {
@@ -146,6 +150,7 @@ class EvaluationController extends Controller
      */
     public function show(Evaluation $evaluation)
     {
+        Gate::authorize('view', $evaluation);
         // Récupérer les élèves via les inscriptions valides pour la classe de l'évaluation
         $students = Student::whereHas('inscriptions', function ($query) use ($evaluation) {
             $query->where('classe_id', $evaluation->classe_id)
@@ -166,6 +171,7 @@ class EvaluationController extends Controller
 
     public function edit(Evaluation $evaluation)
     {
+        Gate::authorize('update', $evaluation);
         Periode::fermerPeriodesExpirees();
 
         $user = auth()->user();
@@ -195,6 +201,7 @@ class EvaluationController extends Controller
 
     public function update(Request $request, Evaluation $evaluation)
     {
+        Gate::authorize('update', $evaluation);
         $user = auth()->user();
         if ($user->enseignant && $evaluation->enseignant_id !== $user->enseignant->id) {
             abort(403, 'Accès non autorisé.');
@@ -241,6 +248,7 @@ class EvaluationController extends Controller
 
     public function destroy(Evaluation $evaluation)
     {
+        Gate::authorize('delete', $evaluation);
         $user = auth()->user();
         if ($user->enseignant && $evaluation->enseignant_id !== $user->enseignant->id) {
             abort(403, 'Accès non autorisé.');

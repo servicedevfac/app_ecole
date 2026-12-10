@@ -2,13 +2,17 @@
 @section('title', 'Gestion des Utilisateurs')
 @section('content')
 
+    @php
+        $canViewAllSchools = auth()->user()->can('utilisateurs.view_all_schools');
+    @endphp
+
     <div class="breadcrumbs-area">
         <h3 style="font-weight: 800; color: #2d3748;">
-            {{ auth()->user()->hasRole('Super Admin') ? 'Comptes directeurs' : 'Utilisateurs' }}
+            {{ $canViewAllSchools ? 'Comptes directeurs' : 'Utilisateurs' }}
         </h3>
         <ul>
             <li><a href="{{ route('dashboard') }}">Accueil</a></li>
-            <li>{{ auth()->user()->hasRole('Super Admin') ? 'Administrateurs des établissements' : 'Tous les comptes' }}</li>
+            <li>{{ $canViewAllSchools ? 'Administrateurs des établissements' : 'Tous les comptes' }}</li>
         </ul>
     </div>
 
@@ -17,21 +21,21 @@
         <div class="card-body">
             <div class="sa-table-header">
                 <div>
-                    <h3>{{ auth()->user()->hasRole('Super Admin') ? 'Administrateurs des Établissements' : 'Liste des Comptes' }}</h3>
+                    <h3>{{ $canViewAllSchools ? 'Administrateurs des Établissements' : 'Liste des Comptes' }}</h3>
                     <p class="sa-subtitle">
-                        {{ auth()->user()->hasRole('Super Admin')
+                        {{ $canViewAllSchools
                             ? 'Comptes administrateurs rattachés aux établissements de la plateforme'
                             : 'Gérez les comptes utilisateurs de votre établissement' }}
                     </p>
                 </div>
                 @can('utilisateurs.create')
                     <a href="{{ route('admin.user.create') }}" class="btn-fill-lg btn-gradient-yellow btn-hover-bluedark shadow-sm" style="border-radius: 10px; font-weight: 600; padding: 10px 20px;">
-                        <i class="fas fa-plus mr-2"></i> {{ auth()->user()->hasRole('Super Admin') ? 'Créer un administrateur' : 'Créer un utilisateur' }}
+                        <i class="fas fa-plus mr-2"></i> {{ $canViewAllSchools ? 'Créer un administrateur' : 'Créer un utilisateur' }}
                     </a>
                 @endcan
             </div>
 
-            @role('Super Admin')
+            @can('utilisateurs.view_all_schools')
             <!-- Filter Bar -->
             <form action="{{ route('admin.user.index') }}" method="GET" class="sa-filter-bar">
                 <div style="min-width: 240px; flex: 0 1 300px;">
@@ -48,7 +52,7 @@
                     </a>
                 @endif
             </form>
-            @endrole
+            @endcan
 
             <div class="sa-table-wrap">
                 <table class="table sa-table">
@@ -79,20 +83,22 @@
                                         <span class="sa-badge sa-badge-info">
                                             <i class="fas fa-school"></i> {{ $user->ecole->nom }}
                                         </span>
-                                    @elseif($user->hasRole('Super Admin'))
+                                    @elseif($user->can('plateforme.bypass_tenant'))
                                         <span class="sa-badge sa-badge-dark">
-                                            <i class="fas fa-globe"></i> Global
+                                            <i class="fas fa-globe"></i> Plateforme
                                         </span>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif
                                 </td>
                                 <td>
-                                    @foreach($user->roles as $role)
+                                    @forelse($user->roles as $role)
                                         <span class="sa-badge sa-badge-primary">
-                                            {{ $role->name === 'admin' ? 'Administrateur' : $role->name }}
+                                            {{ $role->name }}
                                         </span>
-                                    @endforeach
+                                    @empty
+                                        <span class="text-muted">—</span>
+                                    @endforelse
                                 </td>
                                 <td class="text-right">
                                     <div class="sa-actions">
@@ -120,7 +126,7 @@
                             <tr>
                                 <td colspan="4" class="sa-empty">
                                     <i class="fas fa-users-slash"></i>
-                                    {{ auth()->user()->hasRole('Super Admin') ? 'Aucun administrateur d\'établissement trouvé.' : 'Aucun utilisateur trouvé.' }}
+                                    {{ $canViewAllSchools ? 'Aucun administrateur d\'établissement trouvé.' : 'Aucun utilisateur trouvé.' }}
                                 </td>
                             </tr>
                         @endforelse

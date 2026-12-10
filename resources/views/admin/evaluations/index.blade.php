@@ -45,8 +45,8 @@
         </div>
     </div>
 
-    {{-- Formulaire d'ajout (Enseignant) --}}
-    @role('enseignant')
+    {{-- Formulaire d'ajout --}}
+    @can('evaluations.create')
     <div class="card height-auto sa-table-card mb-4">
         <div class="card-body">
             <div class="sa-table-header">
@@ -239,7 +239,7 @@
             </div>
         </div>
     </div>
-    @endrole
+    @endcan
 
     {{-- Carte : Liste des évaluations --}}
     <div class="card height-auto sa-table-card">

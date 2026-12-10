@@ -11,7 +11,9 @@ class InscriptionRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $ability = $this->isMethod('POST') ? 'inscriptions.create' : 'inscriptions.update';
+
+        return $this->user()?->can($ability) ?? false;
     }
 
     /**

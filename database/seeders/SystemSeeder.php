@@ -15,6 +15,7 @@ class SystemSeeder extends Seeder
         // 1. Rôles et Permissions
         $this->call([
             RoleSeeder::class,
+            PermissionSeeder::class,
         ]);
 
         // 2. Écoles (Données de base ou Minimales)

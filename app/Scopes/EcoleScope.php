@@ -31,8 +31,8 @@ class EcoleScope implements Scope
 
         $user = auth()->user();
 
-        // 2. Le Super Admin voit tout — pas de filtre
-        if ($user->hasRole('Super Admin')) {
+        // 2. Utilisateur plateforme autorisé à contourner l'isolation tenant — pas de filtre
+        if (TenantManager::isSuperAdmin() || $user->can('plateforme.bypass_tenant')) {
             return;
         }
 

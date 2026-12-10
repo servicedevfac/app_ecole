@@ -10,11 +10,13 @@ use App\Services\SubscriptionService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class SubscriptionController extends Controller
 {
     public function index(Request $request)
     {
+        Gate::authorize('abonnements.view');
         $query = Subscription::with(['ecole', 'plan'])->latest();
 
         if ($request->filled('search')) {
@@ -53,6 +55,7 @@ class SubscriptionController extends Controller
 
     public function create(Request $request)
     {
+        Gate::authorize('abonnements.create');
         $ecoles = Ecole::orderBy('nom')->get();
         $plans = Plan::where('is_active', true)->orderBy('ordre')->get();
         $selectedEcoleId = $request->get('ecole_id');
@@ -62,6 +65,7 @@ class SubscriptionController extends Controller
 
     public function store(Request $request, SubscriptionService $service)
     {
+        Gate::authorize('abonnements.create');
         $validated = $request->validate([
             'ecole_id' => 'required|exists:ecoles,id',
             'plan_id' => 'required|exists:plans,id',
@@ -108,6 +112,7 @@ class SubscriptionController extends Controller
 
     public function show(Subscription $subscription)
     {
+        Gate::authorize('abonnements.view');
         $subscription->load([
             'ecole' => fn ($q) => $q->withCount('etudiants'),
             'plan',
@@ -121,6 +126,7 @@ class SubscriptionController extends Controller
 
     public function renew(Request $request, Subscription $subscription, SubscriptionService $service)
     {
+        Gate::authorize('abonnements.manage');
         $validated = $request->validate([
             'cycle_facturation' => 'required|in:mensuel,trimestriel,annuel',
             'montant' => 'required|numeric|min:0',
@@ -137,6 +143,7 @@ class SubscriptionController extends Controller
 
     public function changePlan(Request $request, Subscription $subscription, SubscriptionService $service)
     {
+        Gate::authorize('abonnements.manage');
         $validated = $request->validate([
             'plan_id' => 'required|exists:plans,id',
             'cycle_facturation' => 'required|in:essai,mensuel,trimestriel,annuel',
@@ -169,6 +176,7 @@ class SubscriptionController extends Controller
 
     public function extend(Request $request, Subscription $subscription, SubscriptionService $service)
     {
+        Gate::authorize('abonnements.manage');
         $validated = $request->validate([
             'days' => 'required|integer|min:1|max:365',
             'notes' => 'nullable|string|max:1000',
@@ -181,6 +189,7 @@ class SubscriptionController extends Controller
 
     public function cancel(Subscription $subscription, SubscriptionService $service)
     {
+        Gate::authorize('abonnements.cancel');
         $service->cancel($subscription);
 
         return back()->with('success', "L'abonnement a été annulé. L'accès de l'école est bloqué.");
@@ -188,6 +197,7 @@ class SubscriptionController extends Controller
 
     public function receiptPdf(EcolePayment $ecolePayment)
     {
+        Gate::authorize('ecole_payments.view');
         $ecolePayment->load(['ecole', 'subscription.plan']);
         $pdf = Pdf::loadView('admin.subscriptions.receipt_pdf', ['payment' => $ecolePayment]);
 

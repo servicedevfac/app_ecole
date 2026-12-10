@@ -20,6 +20,7 @@ use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\NiveauController;
 use App\Http\Controllers\ParentController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SchoolRoleController;
 use App\Http\Controllers\TypesFraisController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ParentPortalController;
@@ -45,10 +46,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/student-details', function () {
-    return view('student-details');  // Fichier dans resources/views
-});
-
 /*
 |--------------------------------------------------------------------------
 | ROUTES D'AUTHENTIFICATION & PROFIL
@@ -65,7 +62,7 @@ Route::middleware('auth')->group(function () {
 | ROUTES PROTÉGÉES (APPLICATION)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Comptable|etudiant')->group(function () {
+Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
@@ -82,7 +79,7 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     Route::resource('cycles', CycleController::class)->names('admin.cycle');
     Route::resource('niveaux', NiveauController::class)->names('admin.niveau');
     Route::get('/classes/{id}/export-students', [ClasseController::class, 'exportStudentList'])->name('admin.classe.export_students');
-    Route::resource('classes', ClasseController::class)->names('admin.classe')->middleware('permission:classes.view');
+    Route::resource('classes', ClasseController::class)->names('admin.classe');
     Route::resource('matieres', MatiereController::class)->names('admin.matiere');
     Route::resource('assignematiere', AssignematiereController::class)->names('admin.matiere.assignematiere');
 
@@ -92,7 +89,7 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     |--------------------------------------------------------------------------
     */
     // Élèves
-    Route::prefix('students')->middleware('permission:etudiants.view')->group(function () {
+    Route::prefix('students')->group(function () {
         Route::get('/', [StudentController::class, 'index'])->name('admin.etudiant.index');
         Route::get('/create', [StudentController::class, 'create'])->name('admin.etudiant.create');
         Route::post('/', [StudentController::class, 'store'])->name('admin.etudiant.store');
@@ -147,12 +144,10 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     | ÉVALUATIONS, NOTES & BULLETINS
     |--------------------------------------------------------------------------
     */
-    Route::resource('evaluations', EvaluationController::class)->names('admin.evaluations')->middleware('permission:notes.view');
+    Route::resource('evaluations', EvaluationController::class)->names('admin.evaluations');
     Route::get('/evaluations/{evaluation}/notes', [NoteController::class, 'create'])->name('admin.evaluations.notes.create');
     Route::post('/evaluations/{evaluation}/notes', [NoteController::class, 'store'])->name('admin.evaluations.notes.store');
     Route::post('/evaluations/{evaluation}/valider', [NoteController::class, 'valider'])->name('admin.evaluations.valider');
-
-    Route::resource('note', NoteController::class)->names('admin.note');
 
     Route::get('/bulletins', [BulletinController::class, 'index'])->name('admin.bulletins.index');
     Route::get('/bulletins/{classe}', [BulletinController::class, 'generate'])->name('admin.bulletins.generate');
@@ -166,7 +161,7 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     |--------------------------------------------------------------------------
     */
     // Route::get('/comptabilite/dashboard', [ComptabiliteController::class, 'index'])->name('admin.comptabilite.dashboard');
-    Route::resource('factures', FactureController::class)->names('admin.factures')->middleware('permission:paiements.view');
+    Route::resource('factures', FactureController::class)->names('admin.factures');
     Route::resource('frais_scolaires', FraisScolaireController::class)->names('frais_scolaires');
     
     Route::post('/payments', [PaymentController::class, 'store'])->name('admin.payments.store');
@@ -194,12 +189,19 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
     Route::get('/mon-abonnement', [SchoolSubscriptionController::class, 'index'])->name('school.subscription.index');
     Route::get('/mon-abonnement/recu/{ecolePayment}', [SchoolSubscriptionController::class, 'receiptPdf'])->name('school.subscription.receipt');
 
+    // Rôles & permissions de l'établissement connecté (isolés par école)
+    Route::prefix('etablissement')->name('school.')->group(function () {
+        Route::resource('roles', SchoolRoleController::class)->except(['show'])->names('role');
+        Route::get('roles/{role}/permissions', [SchoolRoleController::class, 'permissions'])->name('role.permissions');
+        Route::post('roles/{role}/permissions', [SchoolRoleController::class, 'updatePermissions'])->name('role.update_permissions');
+    });
+
     /*
     |--------------------------------------------------------------------------
     | PORTAIL PARENT
     |--------------------------------------------------------------------------
     */
-    Route::middleware(['role:parent|Super Admin'])->prefix('parent')->name('parent.')->group(function () {
+    Route::middleware(['permission:portail_parent.access'])->prefix('parent')->name('parent.')->group(function () {
         Route::get('/select-student/{id}', [ParentPortalController::class, 'selectStudent'])->name('select_student');
         Route::get('/modifier-mot-de-passe', [ParentPortalController::class, 'showChangePasswordForm'])->name('password.change');
         Route::post('/modifier-mot-de-passe', [ParentPortalController::class, 'updatePassword'])->name('password.update');
@@ -218,10 +220,10 @@ Route::middleware('auth', 'role:Super Admin|admin|enseignant|staff|parent|Compta
 
     /*
     |--------------------------------------------------------------------------
-    | ADMINISTRATION GLOBALE (SUPER ADMIN UNIQUEMENT)
+    | ADMINISTRATION GLOBALE (PLATEFORME)
     |--------------------------------------------------------------------------
     */
-    Route::middleware('role:Super Admin')->group(function () {
+    Route::middleware('permission:plateforme.access')->group(function () {
         Route::resource('roles', RoleController::class)->names('admin.role');
         Route::get('roles/{role}/permissions', [RoleController::class, 'permissions'])->name('admin.role.permissions');
         Route::post('roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('admin.role.update_permissions');

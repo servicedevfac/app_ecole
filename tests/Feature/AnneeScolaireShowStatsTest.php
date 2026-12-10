@@ -17,6 +17,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Tenant\TenantManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -35,6 +36,8 @@ class AnneeScolaireShowStatsTest extends TestCase
         TenantManager::setEcoleId($ecole->id);
 
         $role = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $perm = Permission::firstOrCreate(['name' => 'annees.view', 'guard_name' => 'web']);
+        $role->givePermissionTo($perm);
         $admin = User::factory()->create(['ecole_id' => $ecole->id]);
         $admin->assignRole($role);
         $this->actingAs($admin);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 use App\Models\Payment;
 use App\Models\Facture;
@@ -11,6 +12,7 @@ class PaymentController extends Controller
 {
     public function store(Request $request)
     {
+        Gate::authorize('paiements.create');
         $validated = $request->validate([
             'facture_id' => 'required|exists:factures,id',
             'montant' => 'required|numeric|min:0.01',
@@ -41,6 +43,7 @@ class PaymentController extends Controller
 
     public function destroy(Payment $payment)
     {
+        Gate::authorize('delete', $payment);
         return \DB::transaction(function () use ($payment) {
             $facture = $payment->facture;
             $payment->delete();
@@ -52,6 +55,7 @@ class PaymentController extends Controller
 
     public function receipt(Payment $payment)
     {
+        Gate::authorize('view', $payment);
         $payment->load(['facture.inscription.student', 'facture.inscription.classe', 'facture.payments', 'facture.inscription.ecole']);
 
         $amountInWords = $this->numberToWords($payment->montant);

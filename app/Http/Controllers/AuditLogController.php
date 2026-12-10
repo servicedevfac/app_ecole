@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AuditLogController extends Controller
 {
     public function index(Request $request)
     {
+        Gate::authorize('audit_logs.view');
         $query = AuditLog::with('user')->latest();
 
         if ($request->filled('search')) {

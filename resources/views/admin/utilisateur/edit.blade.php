@@ -4,14 +4,9 @@
 
 @section('content')
     @php
-        $roleLabels = [
-            'admin' => 'Administrateur',
-            'enseignant' => 'Enseignant',
-            'parent' => 'Parent',
-            'student' => 'Élève',
-        ];
-        $currentRoleName = method_exists($user, 'getRoleNames') ? $user->getRoleNames()->first() : null;
-        $currentRoleLabel = $currentRoleName ? ($roleLabels[$currentRoleName] ?? $currentRoleName) : 'Aucun rôle';
+        $currentRoleLabel = method_exists($user, 'getRoleNames') && $user->getRoleNames()->isNotEmpty()
+            ? $user->getRoleNames()->implode(', ')
+            : 'Aucun rôle';
 
         $words = preg_split('/\s+/', trim((string) ($user->name ?? 'U')));
         $initials = count($words) >= 2
@@ -178,36 +173,58 @@
                     </div>
                 </div>
 
-                {{-- Section 3 : Rôle & Affectation --}}
+                {{-- Section 3 : Rôles & Affectation --}}
                 <div class="usr-form-section">
                     <div class="usr-section-title">
                         <span class="usr-section-badge">3</span>
-                        <span>Rôle &amp; Affectation</span>
+                        <span>Rôles &amp; Affectation</span>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 form-group usr-field">
-                            <label for="role_id">Rôle <span class="text-danger">*</span></label>
-                            <select name="role_id" id="role_id" class="form-control usr-input @error('role_id') is-invalid @enderror" required>
-                                <option value="">— Choisir un rôle —</option>
+                            <label>Rôles attribués <span class="text-danger">*</span></label>
+                            @php
+                                $selectedRoleIds = collect(
+                                    old('role_ids', old('role_id') ? [old('role_id')] : $user->roles->pluck('id')->all())
+                                )->map(fn ($id) => (string) $id)->all();
+                            @endphp
+                            <div style="border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px; background: #ffffff; max-height: 220px; overflow-y: auto;">
                                 @foreach($roles as $role)
                                     @php
-                                        $isRoleSelected = old('role_id')
-                                            ? (string) old('role_id') === (string) $role->id
-                                            : $user->hasRole($role->name);
+                                        $roleScope = ($role->scope ?? 'school') === 'platform' || (bool) ($role->is_protected ?? false) ? 'platform' : 'school';
                                     @endphp
-                                    <option value="{{ $role->id }}" data-name="{{ $role->name }}" {{ $isRoleSelected ? 'selected' : '' }}>
-                                        {{ $roleLabels[$role->name] ?? $role->name }}
-                                    </option>
+                                    <label class="d-flex align-items-center justify-content-between mb-2" style="cursor: pointer; font-weight: 500; color: #0f172a; text-transform: none; letter-spacing: 0; font-size: 14px;">
+                                        <span class="d-flex align-items-center" style="gap: 8px;">
+                                            <input
+                                                type="checkbox"
+                                                name="role_ids[]"
+                                                value="{{ $role->id }}"
+                                                class="role-checkbox"
+                                                data-scope="{{ $roleScope }}"
+                                                onchange="toggleEcoleField()"
+                                                {{ in_array((string) $role->id, $selectedRoleIds, true) ? 'checked' : '' }}
+                                            >
+                                            <span>{{ $role->name }}</span>
+                                        </span>
+                                        <span class="badge" style="background: {{ $roleScope === 'platform' ? '#042954' : '#eef2ff' }}; color: {{ $roleScope === 'platform' ? '#ffffff' : '#3730a3' }}; font-size: 11px; padding: 3px 8px; border-radius: 6px;">
+                                            {{ $roleScope === 'platform' ? 'Plateforme' : 'Établissement' }}
+                                        </span>
+                                    </label>
                                 @endforeach
-                            </select>
+                            </div>
+                            <small class="usr-help-text">
+                                <i class="fas fa-info-circle mr-1"></i>Vous pouvez attribuer plusieurs rôles pour cumuler leurs permissions.
+                            </small>
+                            @error('role_ids')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                             @error('role_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="col-md-6 form-group usr-field" id="ecole_field">
-                            @if($canSelectEcole ?? (auth()->check() && auth()->user()->hasRole('Super Admin') && (int) $user->id !== (int) auth()->id()))
+                            @if($canSelectEcole ?? false)
                                 <label for="ecole_id">
                                     Établissement <span class="text-danger" id="ecole_required_star">*</span>
                                 </label>
@@ -220,7 +237,7 @@
                                     @endforeach
                                 </select>
                                 <small class="usr-help-text">
-                                    <i class="fas fa-info-circle mr-1"></i>Obligatoire pour tous les rôles sauf Super Admin.
+                                    <i class="fas fa-info-circle mr-1"></i>Obligatoire pour tout compte rattaché à un établissement.
                                 </small>
                                 @error('ecole_id')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -229,7 +246,7 @@
                                 <label>Établissement</label>
                                 <div class="usr-input" style="display: flex; align-items: center; gap: 10px; background-color: #f8fafc; color: #334155; font-weight: 600;">
                                     <i class="fas fa-lock" style="color: #64748b; font-size: 13px;"></i>
-                                    <span>{{ $user->ecole->nom ?? ($user->hasRole('Super Admin') ? 'Plateforme globale' : 'Non rattaché') }}</span>
+                                    <span>{{ $user->ecole->nom ?? ($user->can('plateforme.bypass_tenant') ? 'Plateforme globale' : 'Non rattaché') }}</span>
                                 </div>
                                 <small class="usr-help-text">
                                     <i class="fas fa-info-circle mr-1"></i>L'établissement ne peut pas être modifié.
@@ -237,6 +254,34 @@
                             @endif
                         </div>
                     </div>
+
+                    @if(!empty($canManageDirectPermissions) && !empty($groupedPermissions))
+                        <div class="mt-4 pt-3" style="border-top: 1px solid #e2e8f0;">
+                            <div class="mb-3" style="font-weight: 700; font-size: 13px; color: #334155; text-transform: uppercase; letter-spacing: 0.4px;">
+                                <i class="fas fa-key mr-1"></i> Permissions directes individuelles (optionnel)
+                            </div>
+                            @php
+                                $selectedDirectPerms = old('direct_permissions', $userDirectPermissionNames ?? []);
+                            @endphp
+                            <div class="row">
+                                @foreach($groupedPermissions as $moduleKey => $module)
+                                    <div class="col-md-4 col-12 mb-3">
+                                        <div style="border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px; background: #f8fafc; height: 100%;">
+                                            <div style="font-weight: 700; font-size: 13px; color: #042954; margin-bottom: 8px;">{{ $module['label'] }}</div>
+                                            @foreach($module['permissions'] as $permName => $permLabel)
+                                                <label class="d-flex align-items-start mb-1" style="gap: 8px; font-size: 12.5px; color: #334155; font-weight: 400; text-transform: none; letter-spacing: 0; cursor: pointer;">
+                                                    <input type="checkbox" name="direct_permissions[]" value="{{ $permName }}"
+                                                        {{ in_array($permName, $selectedDirectPerms, true) ? 'checked' : '' }}
+                                                        style="margin-top: 3px;">
+                                                    <span>{{ $permLabel }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Barre d'actions --}}
@@ -551,17 +596,18 @@
     @push('scripts')
     <script>
         function toggleEcoleField() {
-            var roleSelect = document.getElementById('role_id');
+            var roleCheckboxes = document.querySelectorAll('.role-checkbox');
             var ecoleField = document.getElementById('ecole_field');
             var ecoleSelect = document.getElementById('ecole_id');
             var star = document.getElementById('ecole_required_star');
 
-            if (!roleSelect || !ecoleField || !ecoleSelect) return;
+            if (!ecoleField || !ecoleSelect) return;
 
-            var selectedOption = roleSelect.options[roleSelect.selectedIndex];
-            var roleName = selectedOption ? selectedOption.getAttribute('data-name') : '';
+            var hasPlatformRole = Array.from(roleCheckboxes).some(function (cb) {
+                return cb.checked && cb.getAttribute('data-scope') === 'platform';
+            });
 
-            if (roleName === 'Super Admin') {
+            if (hasPlatformRole) {
                 if (ecoleSelect.value) {
                     ecoleSelect.dataset.lastEcole = ecoleSelect.value;
                 }
@@ -607,10 +653,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            var roleSelect = document.getElementById('role_id');
-            if (roleSelect) {
-                roleSelect.addEventListener('change', toggleEcoleField);
-            }
+            document.querySelectorAll('.role-checkbox').forEach(function (cb) {
+                cb.addEventListener('change', toggleEcoleField);
+            });
             toggleEcoleField();
         });
     </script>

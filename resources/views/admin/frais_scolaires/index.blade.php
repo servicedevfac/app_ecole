@@ -242,7 +242,7 @@
                                                 <a href="{{ route('frais_scolaires.edit', $item->id) }}" class="sa-action-btn sa-action-edit" title="Modifier">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                @role('Super Admin|super admin|admin')
+                                                @can('frais_scolaires.delete')
                                                 <form action="{{ route('frais_scolaires.destroy', $item->id) }}" method="POST"
                                                     onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ces frais ?');"
                                                     style="margin: 0; display: inline;">
@@ -252,7 +252,7 @@
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 </form>
-                                                @endrole
+                                                @endcan
                                             </div>
                                         </td>
                                     </tr>
