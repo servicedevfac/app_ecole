@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'annee.active' => \App\Http\Middleware\CheckAnneeScolaireActive::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

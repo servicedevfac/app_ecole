@@ -9,29 +9,30 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="{{ url('img/favicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('img/favicon.png') }}">
     <!-- Normalize CSS -->
-    <link rel="stylesheet" href="{{ url('css/normalize.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/normalize.css') }}">
     <!-- Main CSS -->
-    <link rel="stylesheet" href="{{ url('css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <!-- Bootstrap CSS (Akkhor base + BS5 utilities) -->
-    <link rel="stylesheet" href="{{ url('css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
     <!-- Select2 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
     <!-- Fontawesome & Flaticon CSS -->
-    <link rel="stylesheet" href="{{ url('css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ url('fonts/flaticon.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('fonts/flaticon.css') }}">
     <!-- Plugins CSS -->
-    <link rel="stylesheet" href="{{ url('css/fullcalendar.min.css') }}">
-    <link rel="stylesheet" href="{{ url('css/animate.min.css') }}">
-    <link rel="stylesheet" href="{{ url('css/datepicker.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/fullcalendar.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/animate.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/datepicker.min.css') }}">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url('style.css') }}?v={{ filemtime(public_path('style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('style.css') }}?v={{ substr(md5_file(public_path('style.css')), 0, 12) }}">
+    <link rel="stylesheet" href="{{ asset('css/leskool-theme.css') }}?v={{ substr(md5_file(public_path('css/leskool-theme.css')), 0, 12) }}">
     @stack('styles')
     <!-- Modernize js -->
-    <script src="{{ url('js/modernizr-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('js/modernizr-3.6.0.min.js') }}"></script>
 </head>
 
 <body>
@@ -535,25 +536,25 @@
     </div>
 
     <!-- jquery-->
-    <script src="{{ url('js/jquery-3.3.1.min.js') }}"></script>
+    <script src="{{ asset('js/jquery-3.3.1.min.js') }}"></script>
     <!-- Plugins js -->
-    <script src="{{ url('js/plugins.js') }}"></script>
+    <script src="{{ asset('js/plugins.js') }}"></script>
     <!-- Popper js -->
-    <script src="{{ url('js/popper.min.js') }}"></script>
+    <script src="{{ asset('js/popper.min.js') }}"></script>
     <!-- Bootstrap js -->
-    <script src="{{ url('js/bootstrap.min.js') }}"></script>
+    <script src="{{ asset('js/bootstrap.min.js') }}"></script>
     <!-- Moment Js -->
-    <script src="{{ url('js/moment.min.js') }}"></script>
+    <script src="{{ asset('js/moment.min.js') }}"></script>
     <!-- Waypoints Js -->
-    <script src="{{ url('js/jquery.waypoints.min.js') }}"></script>
+    <script src="{{ asset('js/jquery.waypoints.min.js') }}"></script>
     <!-- Scroll Up Js -->
-    <script src="{{ url('js/jquery.scrollUp.min.js') }}"></script>
+    <script src="{{ asset('js/jquery.scrollUp.min.js') }}"></script>
     <!-- Full Calender Js -->
-    <script src="{{ url('js/fullcalendar.min.js') }}"></script>
+    <script src="{{ asset('js/fullcalendar.min.js') }}"></script>
     <!-- Chart Js -->
-    <script src="{{ url('js/Chart.min.js') }}"></script>
+    <script src="{{ asset('js/Chart.min.js') }}"></script>
     <!-- Custom Js -->
-    <script src="{{ url('js/main.js') }}"></script>
+    <script src="{{ asset('js/main.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         window.__AUTH_PERMISSIONS__ = @json($authPermissions ?? []);

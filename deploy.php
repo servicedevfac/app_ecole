@@ -22,6 +22,7 @@ run('php artisan migrate --force');
 run('php artisan db:seed --class=SystemSeeder --force');
 
 // 4. Nettoyage et mise en cache
+run('php artisan view:clear');
 run('php artisan config:cache');
 run('php artisan route:cache');
 run('php artisan view:cache');
