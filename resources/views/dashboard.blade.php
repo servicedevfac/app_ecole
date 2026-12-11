@@ -1,460 +1,169 @@
 @extends('layouts.app')
-@section('title', 'Tableau de bord - Akkhor Theme')
+
+@section('title', 'Tableau de bord')
 
 @section('content')
-<div class="breadcrumbs-area mx-3 mt-4">
-    <div class="d-flex justify-content-between align-items-center">
+<main class="school-dashboard">
+    <header class="dashboard-hero">
         <div>
-            <h3 class="mb-1 font-weight-900" style="color: #111111;">Tableau de bord</h3>
-            <ul class="d-flex align-items-center p-0" style="list-style: none; font-size: 0.9rem;">
-                <li><a href="{{ route('dashboard') }}" class="text-muted">Tableau de bord</a></li>
-                <li class="mx-2 text-muted">/</li>
-                <li class="text-orange-peel font-bold"> Administrateur</li>
-            </ul>
+            <p class="dashboard-eyebrow">Espace administration</p>
+            <h1>Bonjour, bienvenue sur votre tableau de bord</h1>
+            <p class="dashboard-intro">Gardez un œil sur la vie scolaire et les encaissements de votre établissement.</p>
         </div>
-        <div class="header-elements">
-            <!-- Session Active Indicator -->
+        <div class="dashboard-actions">
             @if($anneeActive)
-            <div class=" bg-light-green text-dark-pastel-green px-4 py-2 rounded-pill font-bold size-15">
-                <i class="fas fa-calendar-check mr-2"></i> Session {{ $anneeActive->annee }}
-            </div>
+                <span class="academic-year"><i class="fas fa-calendar-check"></i> Année {{ $anneeActive->annee }}</span>
             @endif
+            <a href="{{ route('admin.etudiant.index') }}" class="dashboard-primary-action">
+                <i class="fas fa-user-plus"></i> Gérer les élèves
+            </a>
         </div>
-    </div>
-</div>
+    </header>
 
-<div class="container-fluid mt-4">
-    <!-- Academic Pulse Statistics -->
-    <div class="row mb-5">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="akkhor-stat-box blue shadow-sm">
-                <div class="card-body p-4 bg-white border-radius-15">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="stat-icon bg-light-blue text-blue-sky">
-                            <i class="flaticon-classmates"></i>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-muted small text-uppercase font-bold tracking-1">élèves</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $students }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="akkhor-stat-box green shadow-sm">
-                <div class="card-body p-4 bg-white border-radius-15">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="stat-icon bg-light-green text-dark-pastel-green">
-                            <i class="flaticon-multiple-users-silhouette"></i>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-muted small text-uppercase font-bold tracking-1">Enseignants</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $teachers }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="akkhor-stat-box yellow shadow-sm">
-                <div class="card-body p-4 bg-white border-radius-15">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="stat-icon bg-light-yellow text-orange-peel">
-                            <i class="flaticon-books"></i>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-muted small text-uppercase font-bold tracking-1">Classes</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $dashboardClasses }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="akkhor-stat-box red shadow-sm">
-                <div class="card-body p-4 bg-white border-radius-15">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="stat-icon bg-light-red text-orange-red">
-                            <i class="flaticon-shopping-list text-red"></i>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-muted small text-uppercase font-bold tracking-1">Inscriptions</div>
-                            <h2 class="mb-0 font-weight-900 text-dark-blue">{{ $inscriptionsCount }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <section class="metric-grid" aria-label="Indicateurs clés">
+        <article class="metric-card metric-blue">
+            <span class="metric-icon"><i class="flaticon-classmates"></i></span>
+            <div><span class="metric-label">Élèves inscrits</span><strong>{{ number_format($students, 0, ',', ' ') }}</strong><small>dans l'établissement</small></div>
+        </article>
+        <article class="metric-card metric-green">
+            <span class="metric-icon"><i class="flaticon-multiple-users-silhouette"></i></span>
+            <div><span class="metric-label">Enseignants</span><strong>{{ number_format($teachers, 0, ',', ' ') }}</strong><small>membres de l'équipe</small></div>
+        </article>
+        <article class="metric-card metric-amber">
+            <span class="metric-icon"><i class="flaticon-books"></i></span>
+            <div><span class="metric-label">Classes</span><strong>{{ number_format($dashboardClasses, 0, ',', ' ') }}</strong><small>classes configurées</small></div>
+        </article>
+        <article class="metric-card metric-violet">
+            <span class="metric-icon"><i class="flaticon-shopping-list"></i></span>
+            <div><span class="metric-label">Inscriptions</span><strong>{{ number_format($inscriptionsCount, 0, ',', ' ') }}</strong><small>pour l'année active</small></div>
+        </article>
+    </section>
 
-    <!-- Financial Pulse & Secondary Summaries Row -->
-    <div class="row mb-5">
-        <!-- Financial Summaries Section -->
-        <div class="col-xl-7 col-12">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4 d-flex justify-content-between align-items-center">
-                        <div class="item-title">
-                            <h3 class="font-bold text-dark-medium"><i class="fas fa-hand-holding-usd text-dark-pastel-green mr-3"></i>Indicateurs Financiers</h3>
-                        </div>
-                        <a href="{{ route('frais_scolaires.index') }}" class="btn-fill-lmd text-light bg-true-v font-bold shadow-none border-none py-2 px-3 rounded small rounded-pill">
-                            DÉTAILS FINANCIERS
-                        </a>
-                    </div>
-                    <div class="row mt-4">
-                        <div class="col-md-6 mb-4">
-                            <div class="finance-card green shadow-sm p-4 border-radius-10">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <div class="text-white small font-bold opacity-75">TOTAL ENCAISSÉ</div>
-                                        <h3 class="text-white font-weight-900 mb-0 mt-2">{{ number_format($totalEncasse, 0, ',', ' ') }} FCFA</h3>
-                                    </div>
-                                   
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-4">
-                            <div class="finance-card red shadow-sm p-4 border-radius-10">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <div class="text-white small font-bold opacity-75">RESTE À PERCEVOIR</div>
-                                        <h3 class="text-white font-weight-900 mb-0 mt-2">{{ number_format($resteAPercevoir, 0, ',', ' ') }} FCFA</h3>
-                                    </div>
-                                    
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @if($overdueInvoices->count() > 0)
-                    <div class="mt-2 text-center">
-                        <div class="alert bg-light-red text-orange-red border-radius-pill py-3 px-4 d-inline-block font-bold shadow-none" style="border: 1px dashed #ff0000; cursor: pointer;" data-toggle="modal" data-target="#overdueModal">
-                            <i class="fas fa-exclamation-triangle mr-2"></i> {{ $overdueInvoices->count() }} factures en retard de paiement
-                        </div>
-                    </div>
-                    @endif
-                </div>
+    <section class="dashboard-grid dashboard-grid-main">
+        <article class="dashboard-card finance-overview">
+            <div class="card-heading">
+                <div><p class="section-kicker">Finances</p><h2>Suivi des paiements</h2></div>
+                <a href="{{ route('frais_scolaires.index') }}" class="text-action">Voir la configuration <i class="fas fa-arrow-right"></i></a>
             </div>
-        </div>
-
-        <!-- Academic Summaries Column -->
-        <div class="col-xl-5 col-12 mt-4 mt-xl-0">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4">
-                        <div class="item-title">
-                            <h3 class="font-bold text-dark-medium"><i class="fas fa-layer-group text-blue-ky mr-3"></i>Synthèse Académique</h3>
-                        </div>
-                    </div>
-                    <div class="row mt-4">
-                        <div class="col-6 mb-4 text-center border-right">
-                            <div class="text-muted small text-uppercase font-bold mb-1 opacity-75 letter-spacing-1">Évaluations</div>
-                            <h3 class="font-weight-900 text-dark-medium mb-0">{{ $evaluationsCount }}</h3>
-                            <div class="badge-akkhor bg-light-blue text-blue-sky px-3 py-1 rounded-pill small mt-2 font-bold">{{ $evaluationsEnAttente }} en attente</div>
-                        </div>
-                        <div class="col-6 mb-4 text-center">
-                            <div class="text-muted small text-uppercase font-bold mb-1 opacity-75 letter-spacing-1">Matières</div>
-                            <h3 class="font-weight-900 text-dark-medium mb-0">{{ $matieresCount }}</h3>
-                            <div class="badge-akkhor bg-light-yellow text-orange-peel px-3 py-1 rounded-pill small mt-2 font-bold">{{ $niveauxCount }} Niveaux</div>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-top-akkhor">
-                        <a href="{{ route('parametres_scolaires') }}" class="btn-fill-lmd font-bold text-light bg-dodger-blue btn-block mb-1 shadow-none rounded-pill py-3">
-                            <i class="fas fa-cog mr-2"></i> Paramètres Scolaires & Gestion
-                        </a>
-                    </div>
-                </div>
+            <div class="finance-metrics">
+                <div class="finance-metric collected"><span>Montant encaissé</span><strong>{{ number_format($totalEncasse, 0, ',', ' ') }}</strong><small>FCFA</small></div>
+                <div class="finance-metric pending"><span>Reste à percevoir</span><strong>{{ number_format($resteAPercevoir, 0, ',', ' ') }}</strong><small>FCFA</small></div>
             </div>
-        </div>
-    </div>
+            @if($overdueInvoices->count() > 0)
+                <button type="button" class="overdue-alert" data-toggle="modal" data-target="#overdueModal">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span><strong>{{ $overdueInvoices->count() }} facture(s) en retard</strong><small>Consulter les paiements à relancer</small></span>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            @else
+                <div class="payment-clear"><i class="fas fa-check-circle"></i> Aucune facture en retard de paiement.</div>
+            @endif
+        </article>
 
-    <!-- Charts Section (Primary Distribution) -->
-    <div class="row mb-5">
-        <!-- Gender Mapping -->
-        <div class="col-lg-6 mb-4 mb-lg-0">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4">
-                        <div class="item-title"><h3 class="font-bold text-dark-medium mb-0">Répartition par sexe</h3></div>
-                    </div>
-                    <div class="doughnut-chart-wrap mb-4">
-                        <canvas id="student-doughnut-chart" width="100" height="280"></canvas>
-                    </div>
-                    <div class="row mt-4 pt-4 border-top-akkhor text-center">
-                        <div class="col-6 border-right">
-                            <h2 class="font-weight-900 text-blue-sky mb-0">{{ $femaleStudents }}</h2>
-                            <div class="small font-bold text-muted opacity-75">FILLES</div>
-                        </div>
-                        <div class="col-6">
-                            <h2 class="font-weight-900 text-orange-peel mb-0">{{ $maleStudents }}</h2>
-                            <div class="small font-bold text-muted opacity-75">GARÇONS</div>
-                        </div>
-                    </div>
-                </div>
+        <article class="dashboard-card academic-overview">
+            <div class="card-heading"><div><p class="section-kicker">Pédagogie</p><h2>Vue académique</h2></div><i class="fas fa-graduation-cap heading-icon"></i></div>
+            <div class="academic-stats">
+                <div><strong>{{ $evaluationsCount }}</strong><span>Évaluations</span><small>{{ $evaluationsEnAttente }} en attente</small></div>
+                <div><strong>{{ $matieresCount }}</strong><span>Matières</span><small>{{ $niveauxCount }} niveau(x)</small></div>
             </div>
-        </div>
+            <a href="{{ route('parametres_scolaires') }}" class="settings-action"><i class="fas fa-cog"></i> Paramètres scolaires <i class="fas fa-arrow-right"></i></a>
+        </article>
+    </section>
 
-        <!-- Inscriptions Distribution -->
-        <div class="col-lg-6">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4">
-                        <div class="item-title"><h3 class="font-bold text-dark-medium mb-0">Inscriptions par cycle</h3></div>
-                    </div>
-                    <div class="earning-chart-wrap" style="min-height: 380px;">
-                        <canvas id="inscriptions-cycle-chart" width="100" height="380"></canvas>
-                    </div>
-                </div>
+    <section class="dashboard-grid dashboard-grid-charts">
+        <article class="dashboard-card chart-card">
+            <div class="card-heading"><div><p class="section-kicker">Élèves</p><h2>Répartition par sexe</h2></div></div>
+            <div class="chart-box chart-box-doughnut"><canvas id="student-doughnut-chart" aria-label="Répartition des élèves par sexe"></canvas></div>
+            <div class="gender-summary">
+                <div><span class="gender-dot dot-blue"></span><strong>{{ $femaleStudents }}</strong><small>Filles</small></div>
+                <div><span class="gender-dot dot-amber"></span><strong>{{ $maleStudents }}</strong><small>Garçons</small></div>
             </div>
+        </article>
+        <article class="dashboard-card chart-card">
+            <div class="card-heading"><div><p class="section-kicker">Inscriptions</p><h2>Répartition par cycle</h2></div></div>
+            <div class="chart-box"><canvas id="inscriptions-cycle-chart" aria-label="Inscriptions par cycle"></canvas></div>
+        </article>
+    </section>
+
+    <section class="dashboard-card classes-card">
+        <div class="card-heading">
+            <div><p class="section-kicker">Organisation</p><h2>Vue d'ensemble des classes</h2></div>
+            <a href="{{ route('admin.classe.index') }}" class="dashboard-secondary-action">Gérer les classes <i class="fas fa-arrow-right"></i></a>
         </div>
-    </div>
-
-    <!-- Classes Overview Table Section -->
-    <div class="row mb-5">
-        <div class="col-12">
-            <div class="card height-auto border-none shadow-akkhor border-radius-10">
-                <div class="card-body py-4 px-4">
-                    <div class="heading-layout1 mb-4 d-flex justify-content-between align-items-center">
-                        <div class="item-title"><h3 class="font-bold text-dark-medium mb-0">Perspective Globale des Classes</h3></div>
-                        <a href="{{ route('admin.classe.index') }}" class="btn-fill-lmd text-light bg-dodger-blue font-bold shadow-none border-none py-2 px-4 rounded-pill small">GÉRER LES CLASSES</a>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table display data-table text-nowrap akkhor-table">
-                            <thead>
-                                <tr class="bg-ash">
-                                    <th class="px-3">Classe</th>
-                                    <th>Niveau</th>
-                                    <th>Effectif</th>
-                                    <th>Garçons</th>
-                                    <th>Filles</th>
-                                    <th>Matières</th>
-                                    <th style="width: 250px;">Progression Capacité</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($classesOverview as $classe)
-                                <tr>
-                                    <td class="font-bold text-dark-medium px-3">{{ $classe->nom }}</td>
-                                    <td class="font-medium text-dark-low small text-uppercase">{{ $classe->niveau->nom ?? '-' }}</td>
-                                    <td><span class="badge-akkhor bg-light-blue text-blue-sky font-bold px-3 py-1 rounded-pill">{{ $classe->students_count }}</span></td>
-                                    <td><span class="text-orange-peel font-bold">{{ $classe->male_count }}</span></td>
-                                    <td><span class="text-blue-sky font-bold">{{ $classe->female_count }}</span></td>
-                                    <td class="text-center">{{ $classe->matieres_count }}</td>
-                                    <td>
-                                        @php
-                                            $capacity = 50;
-                                            $percent = $capacity > 0 ? min(round(($classe->students_count / $capacity) * 100), 100) : 0;
-                                            $barColor = $percent > 85 ? '#ff0000' : ($percent > 60 ? '#ffa001' : '#00c853');
-                                        @endphp
-                                        <div class="d-flex align-items-center">
-                                            <div class="progress w-100 mr-3" style="height: 6px; border-radius: 10px; background-color: #f0f1f3;">
-                                                <div class="progress-bar" style="width: {{ $percent }}%; background-color: {{ $barColor }}; border-radius: 10px;"></div>
-                                            </div>
-                                            <span class="small font-bold" style="color: {{ $barColor }}; min-width: 35px;">{{ $percent }}%</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr><td colspan="7" class="text-center py-5">Aucune donnée disponible.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+        <div class="table-responsive">
+            <table class="dashboard-table">
+                <thead><tr><th>Classe</th><th>Niveau</th><th>Effectif</th><th>Garçons</th><th>Filles</th><th>Matières</th><th>Occupation</th></tr></thead>
+                <tbody>
+                    @forelse($classesOverview as $classe)
+                        @php
+                            $capacity = 50;
+                            $percent = $capacity > 0 ? min(round(($classe->students_count / $capacity) * 100), 100) : 0;
+                            $capacityState = $percent > 85 ? 'critical' : ($percent > 60 ? 'moderate' : 'normal');
+                        @endphp
+                        <tr>
+                            <td class="class-name">{{ $classe->nom }}</td>
+                            <td>{{ $classe->niveau->nom ?? '—' }}</td>
+                            <td><span class="count-pill">{{ $classe->students_count }}</span></td>
+                            <td>{{ $classe->male_count }}</td>
+                            <td>{{ $classe->female_count }}</td>
+                            <td>{{ $classe->matieres_count }}</td>
+                            <td><div class="capacity"><div class="capacity-track"><span class="{{ $capacityState }}" style="width: {{ $percent }}%"></span></div><small>{{ $percent }}%</small></div></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7" class="empty-state">Aucune donnée disponible pour le moment.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 
-    <!-- Secondary Charts & Summary Panel -->
-    <div class="row">
-        <!-- Effectifs Bar Chart -->
-        <div class="col-xl-12 col-12 mb-4">
-            <div class="card border-none shadow-akkhor border-radius-10 h-100">
-                <div class="card-body py-4 px-5">
-                    <div class="heading-layout1 mb-4">
-                        <div class="item-title"><h3 class="font-bold text-dark-medium mb-0">Occupation par Classe</h3></div>
-                    </div>
-                    <div class="expense-chart-wrap" style="min-height: 380px;">
-                        <canvas id="students-per-class-chart" width="100" height="380"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section class="dashboard-card occupancy-card">
+        <div class="card-heading"><div><p class="section-kicker">Capacité</p><h2>Effectif par classe</h2></div></div>
+        <div class="occupancy-chart"><canvas id="students-per-class-chart" aria-label="Effectif par classe"></canvas></div>
+    </section>
+</main>
 
-       
-    </div>
-</div>
-
-<!-- Modal for Overdue Invoices -->
 <div class="modal fade" id="overdueModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content border-none border-radius-10 overflow-hidden shadow-lg">
-            <div class="modal-header bg-light-red py-4 px-5 border-none">
-                <h5 class="modal-title text-orange-red font-bold"><i class="fas fa-exclamation-circle mr-3"></i>Factures en retard de paiement</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <div class="modal-body p-0">
-                <div class="table-responsive">
-                    <table class="table hover-table mb-0">
-                        <thead class="bg-ash">
-                            <tr>
-                                <th class="px-5">ÉLÈVE / FAMILLE</th>
-                                <th>CLASSE</th>
-                                <th>ÉCHÉANCE</th>
-                                <th>RESTE DU</th>
-                                <th class="text-right px-5">ACTION</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($overdueInvoices as $invoice)
-                            <tr>
-                                <td class="px-5 py-4">
-                                    <div class="font-bold text-dark-medium">{{ $invoice->inscription->student->nom }} {{ $invoice->inscription->student->prenom }}</div>
-                                    <span class="small text-muted opacity-75">ID: #{{ $invoice->id }}</span>
-                                </td>
-                                <td class="font-bold">{{ $invoice->inscription->classe->nom ?? '-' }}</td>
-                                <td class="text-orange-red font-bold small">{{ \Carbon\Carbon::parse($invoice->date_echeance)->format('d/m/Y') }}</td>
-                                <td class="font-weight-900 text-dark-blue">{{ number_format($invoice->reste, 0, ',', ' ') }} FCFA</td>
-                                <td class="text-right px-5">
-                                    <a href="{{ route('admin.inscription.show', $invoice->inscription_id) }}" class="btn-fill-sm bg-dodger-blue text-light font-bold shadow-none rounded py-2 px-3 small"><i class="fas fa-eye mr-1"></i></a>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="modal-footer bg-white border-top-akkhor py-3">
-                <button type="button" class="btn-fill-lmd bg-ash text-dark-low font-bold shadow-none border-none py-2 px-4 rounded-pill small" data-dismiss="modal">FERMER</button>
-            </div>
-        </div>
-    </div>
+    <div class="modal-dialog modal-lg" role="document"><div class="modal-content overdue-modal">
+        <div class="modal-header"><div><p class="section-kicker">Suivi des paiements</p><h5>Factures en retard</h5></div><button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span>&times;</span></button></div>
+        <div class="modal-body p-0"><div class="table-responsive"><table class="dashboard-table modal-table">
+            <thead><tr><th>Élève / famille</th><th>Classe</th><th>Échéance</th><th>Reste dû</th><th></th></tr></thead>
+            <tbody>@foreach($overdueInvoices as $invoice)<tr>
+                <td><strong class="d-block">{{ $invoice->inscription->student->nom }} {{ $invoice->inscription->student->prenom }}</strong><small class="muted">Facture #{{ $invoice->id }}</small></td>
+                <td>{{ $invoice->inscription->classe->nom ?? '—' }}</td><td class="overdue-date">{{ \Carbon\Carbon::parse($invoice->date_echeance)->format('d/m/Y') }}</td>
+                <td class="amount-due">{{ number_format($invoice->reste, 0, ',', ' ') }} FCFA</td>
+                <td><a href="{{ route('admin.inscription.show', $invoice->inscription_id) }}" class="invoice-link" aria-label="Voir la facture"><i class="fas fa-arrow-right"></i></a></td>
+            </tr>@endforeach</tbody>
+        </table></div></div>
+    </div></div>
 </div>
-
-<style>
-    /* Akkhor Reorganization Overrides */
-    .font-weight-900 { font-weight: 900; }
-    .tracking-1 { letter-spacing: 1px; }
-    .letter-spacing-1 { letter-spacing: 1px; }
-    .border-radius-15 { border-radius: 15px; }
-    .border-radius-10 { border-radius: 10px; }
-    .shadow-akkhor { box-shadow: 0px 10px 20px 0px rgba(229, 229, 229, 0.75); }
-    .hover-lift:hover { transform: translateY(-5px); transition: 0.3s; }
-    .border-none { border: none !important; }
-    
-    /* Soft Colors Extension */
-    .text-blue-sky { color: #3f7afc !important; }
-    .bg-light-blue { background-color: #eff6ff !important; }
-    .text-dark-blue { color: #042954 !important; }
-    .text-dark-pastel-green { color: #00c853 !important; }
-    .bg-light-green { background-color: #ecfdf5 !important; }
-    .text-orange-peel { color: #ffa001 !important; }
-    .bg-light-yellow { background-color: #fffbeb !important; }
-    .text-orange-red { color: #ff0000 !important; }
-    .bg-light-red { background-color: #fff1f2 !important; }
-    .bg-ash { background-color: #f0f1f3 !important; }
-    .bg-true-v { background-color: #9575cd !important; }
-    .bg-dodger-blue { background-color: #2196f3 !important; }
-    .border-top-akkhor { border-top: 1px solid #e5eef5 !important; }
-
-    /* Stat Box Custom */
-    .stat-icon {
-        width: 55px; height: 55px; border-radius: 15px;
-        display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
-    }
-
-    /* Financial Indicators */
-    .finance-card { min-height: 120px; display: flex; align-items: center; transition: all 0.3s ease; }
-    .finance-card.green { background: #00c853; }
-    .finance-card.red { background: #ff0000; }
-    .finance-card:hover { filter: brightness(1.1); transform: scale(1.02); }
-    .finance-icon { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
-
-    /* Table Improvements */
-    .akkhor-table thead th {
-        font-weight: 700; text-transform: uppercase; font-size: 13px !important; letter-spacing: 0.5px;
-        background-color: #f0f1f3; color: #111111; border: none !important; padding: 14px 16px;
-    }
-    .akkhor-table tbody td { vertical-align: middle; padding: 15px 20px; border-bottom: 1px solid #f1f3f5; font-size: 14px; }
-
-    /* Modal Styling */
-    .hover-table tr:hover { background-color: #fafbfc; }
-    .badge-akkhor { font-size: 13px; }
-    .btn-fill-sm { padding: 8px 15px; }
-</style>
-
-<!-- Pass statistics to Chart Script -->
-<script>
-    window.studentStats = { female: {{ $femaleStudents }}, male: {{ $maleStudents }} };
-    window.inscriptionsByCycle = @json($inscriptionsByCycle);
-    window.studentsPerClass = @json($studentsPerClass);
-</script>
 @endsection
+
+@push('styles')
+<style>
+    .school-dashboard{--ink:#17233b;--muted:#6f7c91;--line:#e8edf4;--blue:#4263eb;--green:#109b72;--amber:#ef9f28;width:100%;max-width:none;margin:0;padding:32px 28px 48px;color:var(--ink)}
+    .dashboard-hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin:8px 0 30px}.dashboard-eyebrow,.section-kicker{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#7180a1}.dashboard-hero h1{margin:0;font-size:29px;font-weight:750;letter-spacing:-.035em;color:var(--ink)}.dashboard-intro{margin:8px 0 0;color:var(--muted);font-size:14px}.dashboard-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}.academic-year{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;background:#edf8f3;color:#137a5b;font-size:12px;font-weight:700}.dashboard-primary-action,.dashboard-secondary-action{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:12px 15px;font-size:12px;font-weight:700;text-decoration:none}.dashboard-primary-action{background:var(--blue);color:#fff}.dashboard-primary-action:hover{color:#fff;background:#3451d1}.dashboard-secondary-action{border:1px solid #dce4f1;color:#40516c}.dashboard-secondary-action:hover{color:var(--blue);border-color:var(--blue)}
+    .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.metric-card,.dashboard-card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px rgba(36,53,84,.045)}.metric-card{display:flex;gap:14px;align-items:center;padding:20px}.metric-icon{height:46px;width:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:20px;line-height:1}.metric-icon>i{display:block;line-height:1}.metric-label,.metric-card small{display:block;color:var(--muted);font-size:12px}.metric-card strong{display:block;margin:1px 0;font-size:25px;line-height:1.15}.metric-blue .metric-icon{color:#4263eb;background:#edf1ff}.metric-green .metric-icon{color:#109b72;background:#e9f8f2}.metric-amber .metric-icon{color:#de8b0e;background:#fff6e7}.metric-violet .metric-icon{color:#7a54cc;background:#f3edff}
+    .dashboard-grid{display:grid;gap:20px;margin-bottom:20px}.dashboard-grid-main{grid-template-columns:1.55fr 1fr}.dashboard-grid-charts{grid-template-columns:1fr 1fr}.dashboard-card{padding:24px}.card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.card-heading h2{margin:0;font-size:17px;font-weight:750;letter-spacing:-.02em}.text-action{font-size:12px;font-weight:700;color:var(--blue);text-decoration:none;white-space:nowrap}.text-action i{margin-left:5px}.finance-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:23px}.finance-metric{padding:18px;border-radius:11px}.finance-metric span,.finance-metric small{display:block;font-size:12px}.finance-metric strong{display:block;margin:4px 0 1px;font-size:21px}.collected{background:#eef9f4;color:#107554}.pending{background:#fff6ea;color:#b96c09}.overdue-alert{width:100%;display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border:1px solid #fde0df;border-radius:10px;background:#fff7f6;color:#b9433c;text-align:left;cursor:pointer}.overdue-alert>i:first-child{font-size:18px}.overdue-alert span{flex:1}.overdue-alert strong,.overdue-alert small{display:block;font-size:12px}.overdue-alert small{margin-top:2px;color:#bd7873}.payment-clear{margin-top:16px;padding:13px 14px;border-radius:10px;background:#f0faf5;color:#19805f;font-size:12px;font-weight:700}.payment-clear i{margin-right:7px}.heading-icon{color:#8e9bb1;font-size:21px}.academic-stats{display:grid;grid-template-columns:1fr 1fr;margin:26px 0 18px}.academic-stats>div{padding:0 16px;border-left:1px solid var(--line)}.academic-stats>div:first-child{padding-left:0;border:0}.academic-stats strong,.academic-stats span,.academic-stats small{display:block}.academic-stats strong{font-size:27px}.academic-stats span{margin-top:2px;font-size:12px;font-weight:700}.academic-stats small{margin-top:5px;color:var(--muted);font-size:11px}.settings-action{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;border-top:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:700;text-decoration:none}.settings-action i:first-child{margin-right:8px;color:var(--blue)}
+    .chart-card{min-height:370px}.chart-box{height:265px;margin-top:10px;position:relative}.chart-box-doughnut{height:210px}.gender-summary{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:8px;padding-top:15px}.gender-summary>div{position:relative;padding-left:16px}.gender-summary strong,.gender-summary small{display:block}.gender-summary strong{font-size:18px}.gender-summary small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.gender-dot{position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%}.dot-blue{background:#4263eb}.dot-amber{background:#efa32d}
+    .classes-card,.occupancy-card{margin-bottom:20px}.classes-card .card-heading{margin-bottom:20px}.dashboard-table{width:100%;border-collapse:collapse;font-size:13px}.dashboard-table th{padding:11px 12px;background:#f7f9fc;color:#78859a;text-align:left;font-size:10px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}.dashboard-table td{padding:15px 12px;border-bottom:1px solid #edf0f5;color:#56647a;vertical-align:middle}.dashboard-table tbody tr:last-child td{border-bottom:0}.class-name{color:var(--ink)!important;font-weight:750}.count-pill{display:inline-flex;min-width:29px;justify-content:center;padding:3px 8px;border-radius:999px;background:#edf1ff;color:#4263eb;font-weight:700}.capacity{display:flex;align-items:center;gap:9px;min-width:150px}.capacity-track{height:6px;flex:1;overflow:hidden;border-radius:999px;background:#eaf0f5}.capacity-track span{display:block;height:100%;border-radius:inherit;background:#1ca477}.capacity-track .moderate{background:#eca32d}.capacity-track .critical{background:#d9534f}.capacity small{font-size:11px;color:#7b879b}.empty-state{text-align:center;padding:36px!important;color:var(--muted)!important}.occupancy-chart{position:relative;height:320px;margin-top:12px}
+    .overdue-modal{border:0;border-radius:14px;overflow:hidden}.overdue-modal .modal-header{align-items:flex-start;padding:21px 24px;border:0;background:#fff7f6}.overdue-modal h5{margin:0;color:#952f2b;font-weight:750}.overdue-modal .close{font-size:25px;color:#a24a46;opacity:.7}.modal-table th{background:#fafbfc}.muted{color:var(--muted);font-size:11px}.overdue-date{color:#c54d45!important;font-weight:700}.amount-due{color:#a84740!important;font-weight:750}.invoice-link{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#edf1ff;color:var(--blue);text-decoration:none}
+    @media(max-width:1100px){.metric-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid-main{grid-template-columns:1fr}.academic-overview{min-height:0}}@media(max-width:700px){.school-dashboard{padding:22px 15px 36px}.dashboard-hero{display:block}.dashboard-hero h1{font-size:24px}.dashboard-actions{justify-content:flex-start;margin-top:18px}.metric-grid,.dashboard-grid-charts,.finance-metrics{grid-template-columns:1fr}.dashboard-card{padding:18px}.metric-card{padding:16px}.chart-card{min-height:350px}.dashboard-secondary-action{padding:9px 10px;font-size:11px}.text-action{display:none}.dashboard-table th,.dashboard-table td{padding:12px 9px}.dashboard-table th:nth-child(2),.dashboard-table td:nth-child(2),.dashboard-table th:nth-child(5),.dashboard-table td:nth-child(5),.dashboard-table th:nth-child(6),.dashboard-table td:nth-child(6){display:none}}
+</style>
+@endpush
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Student Doughnut
-    var genderCtx = document.getElementById('student-doughnut-chart');
-    if (genderCtx) {
-        new Chart(genderCtx.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Filles', 'Garçons'],
-                datasets: [{
-                    data: [window.studentStats.female, window.studentStats.male],
-                    backgroundColor: ['#3f7afc', '#ffa001'],
-                    borderWidth: 0,
-                    hoverOffset: 10
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, cutoutPercentage: 70 }
-        });
-    }
+document.addEventListener('DOMContentLoaded', function () {
+    var stats = { female: {{ $femaleStudents }}, male: {{ $maleStudents }} };
+    var cycles = @json($inscriptionsByCycle);
+    var perClass = @json($studentsPerClass);
+    var font = { family: 'Arial, sans-serif' };
 
-    // Cycles Distribution
-    var cycleCtx = document.getElementById('inscriptions-cycle-chart');
-    if (cycleCtx && window.inscriptionsByCycle) {
-        var cycleColors = ['#042954', '#ffa001', '#00c853', '#ff0000', '#3f7afc', '#9575cd'];
-        new Chart(cycleCtx.getContext('2d'), {
-            type: 'pie',
-            data: {
-                labels: window.inscriptionsByCycle.map(item => item.label),
-                datasets: [{
-                    data: window.inscriptionsByCycle.map(item => item.count),
-                    backgroundColor: cycleColors.slice(0, window.inscriptionsByCycle.length),
-                    borderWidth: 2, borderColor: '#fff'
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, legend: { position: 'bottom', labels: { padding: 20, fontStyle: 'bold' } } }
-        });
-    }
-
-    // Classes Bar Chart
-    var classCtx = document.getElementById('students-per-class-chart');
-    if (classCtx && window.studentsPerClass) {
-        new Chart(classCtx.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: window.studentsPerClass.map(item => item.label),
-                datasets: [{
-                    label: 'élèves',
-                    data: window.studentsPerClass.map(item => item.count),
-                    backgroundColor: ['#3f7afc', '#ffa001', '#00c853', '#ff0000', '#3f7afc', '#9575cd', '#00c853', '#ff0000', '#3f7afc', '#9575cd', '#00c853', '#ff0000', '#3f7afc', '#9575cd'],
-
-                    borderRadius: 8,
-                    barThickness: 30
-                }]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false, legend: { display: false },
-                scales: {
-                    yAxes: [{ gridLines: { color: "#f1f3f5" }, ticks: { beginAtZero: true, fontStyle: 'bold' } }],
-                    xAxes: [{ gridLines: { display: false }, ticks: { fontStyle: 'bold' } }]
-                }
-            }
-        });
-    }
+    function chart(id, config) { var element = document.getElementById(id); return element && new Chart(element.getContext('2d'), config); }
+    chart('student-doughnut-chart', { type: 'doughnut', data: { labels: ['Filles', 'Garçons'], datasets: [{ data: [stats.female, stats.male], backgroundColor: ['#4263eb', '#efa32d'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutoutPercentage: 74, legend: { display: false }, tooltips: { titleFontFamily: font.family, bodyFontFamily: font.family } } });
+    chart('inscriptions-cycle-chart', { type: 'doughnut', data: { labels: cycles.map(function (item) { return item.label; }), datasets: [{ data: cycles.map(function (item) { return item.count; }), backgroundColor: ['#4263eb','#1ca477','#efa32d','#8b5cf6','#e05d5d','#33a8d8'], borderWidth: 3, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, cutoutPercentage: 62, legend: { position: 'bottom', labels: { padding: 16, fontSize: 11, fontFamily: font.family, usePointStyle: true } } } });
+    chart('students-per-class-chart', { type: 'bar', data: { labels: perClass.map(function (item) { return item.label; }), datasets: [{ label: 'Élèves', data: perClass.map(function (item) { return item.count; }), backgroundColor: '#6279e8', hoverBackgroundColor: '#4263eb', borderRadius: 6, barThickness: 24 }] }, options: { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true, fontFamily: font.family, fontColor: '#8491a5', padding: 8 }, gridLines: { color: '#edf0f5', drawBorder: false } }], xAxes: [{ ticks: { fontFamily: font.family, fontColor: '#68768d' }, gridLines: { display: false, drawBorder: false } }] } } });
 });
 </script>
 @endpush
