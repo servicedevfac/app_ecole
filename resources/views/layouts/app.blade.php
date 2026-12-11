@@ -411,7 +411,7 @@
                             @can('parametres_ecole.view')
                                 <li class="nav-item">
                                     <a href="{{ route('parametres_scolaires') }}" class="nav-link {{ request()->routeIs('parametres_scolaires', 'admin.annee.*', 'admin.periodes.*', 'admin.classe.*', 'admin.matiere.*') ? 'menu-active' : '' }}">
-                                        <i class="fas fa-cogs"></i><span>Paramètres scolaires</span>
+                                        <i class="fas fa-cog"></i><span>Configuration scolaires</span>
                                     </a>
                                 </li>
                             @endcan

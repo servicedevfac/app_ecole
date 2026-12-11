@@ -8,7 +8,7 @@
         <div>
             <p class="dashboard-eyebrow">Espace administration</p>
             <h1>Bonjour, bienvenue sur votre tableau de bord</h1>
-            <p class="dashboard-intro">Gardez un œil sur la vie scolaire et les encaissements de votre établissement.</p>
+            
         </div>
         <div class="dashboard-actions">
             @if($anneeActive)
